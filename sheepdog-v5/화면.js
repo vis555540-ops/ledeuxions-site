@@ -1868,8 +1868,9 @@ function 팝업그리기() { if (!팝업) return;
       그림.둥근(17,79,146,66,4,"#e0a030"); 그림.둥근(18,80,144,64,3,"#fff3c0","#c08020");
       그림.글자("⭐ "+두말("도전 대회","Challenge"),24,85,9,색.글어둠,"left",true);
       if (!최단) 그림.글자("NEW",156,86,7,"rgba(224,72,72,"+(0.6+0.4*반).toFixed(2)+")","right",true);
-      그림.글자(두말("짧은 판을 계속! 깰 때마다 능력 하나","Short rounds! Pick a power each clear"),24,99,7,"#5a5a6a","left",false,134);
-      그림.글자(최단?두말("최고 기록 단계 "+최단,"Best: round "+최단):두말("아직 기록 없음","No record yet"),24,113,7,최단?색.좋음:"#8a8070","left",true,84);
+      그림.글자(두말("짧은 판을 계속! 깰 때마다 능력 하나","Short rounds! Pick a power each clear"),24,97,7,"#5a5a6a","left",false,134);
+      그림.글자(두말("도전 대회는 모든 강아지가 같은 실력으로 시작해요","Every dog starts with the same skill here"),24,108,6,"#9a6a2a","left",false,134);
+      그림.글자(최단?두말("최고 기록 단계 "+최단,"Best: round "+최단):두말("아직 기록 없음","No record yet"),24,124,7,최단?색.좋음:"#8a8070","left",true,84);
       const b={x:108,y:118,w:50,h:20,글:글("시작"),크기:8,코드:"도전"}; 팝업.버튼들.push(b); 그림.버튼(b); }
     그림.글자(두말("클래식","Classic")+" · "+글("대회_설명"),90,151,7,"#5a5a6a","center",false,140);
     대회표.forEach((k,i)=>{ const y=162+i*44; 그림.둥근(18,y,144,40,3,"#fff8e8",색.판테두리);
