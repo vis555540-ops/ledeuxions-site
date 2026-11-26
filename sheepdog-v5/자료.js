@@ -43,6 +43,43 @@ function 대회자리(모양) {                 // 밭 한가운데에 자리를
   if (모양 === "사각") return [{x:cx-d,y:cy-d},{x:cx,y:cy-d},{x:cx+d,y:cy-d},{x:cx-d,y:cy},{x:cx+d,y:cy},{x:cx-d,y:cy+d},{x:cx,y:cy+d},{x:cx+d,y:cy+d}];
   const 자리=[]; for (let r=-1;r<=1;r++) for (let c=-1;c<=1;c++) 자리.push({x:cx+c*d, y:cy+r*d}); return 자리;   // 3×3
 }      // 이 탄부터 마당 강아지들이 같이 나와 대형을 짠다 (형 2026-09-16)
+// ★ 2026-11-26 도전 대회 — 짧은 판을 계속 이어서. 깰 때마다 능력 3개 중 하나 (그 도전에서만)
+function 두말(ko,en){ return (typeof 저장!=="undefined" && 저장.자료 && 저장.자료.언어==="en") ? en : ko; }
+const 도전능력표 = [
+  { 코드:"빠른발", 그림:"🐾", 등급:"보통", 최대:5, 이름:{ko:"빠른 발",en:"Quick paws"},     설명:{ko:"달리기 +10%",en:"Run +10% faster"} },
+  { 코드:"눈빛",   그림:"👀", 등급:"보통", 최대:4, 이름:{ko:"매서운 눈빛",en:"Strong eye"},  설명:{ko:"멈추면 더 멀리 있는 양도 서요",en:"Stop sheep from farther away"} },
+  { 코드:"간식",   그림:"🍖", 등급:"보통", 최대:5, 이름:{ko:"간식 주머니",en:"Treat pouch"},  설명:{ko:"판마다 시간 +8초",en:"+8s every round"} },
+  { 코드:"짖기",   그림:"🤫", 등급:"드묾", 최대:3, 이름:{ko:"조용한 짖기",en:"Soft bark"},    설명:{ko:"짖어도 덜 흩어지고 감점 반",en:"Less scatter, half penalty"} },
+  { 코드:"자석",   그림:"🧲", 등급:"드묾", 최대:4, 이름:{ko:"자석 코",en:"Magnet nose"},      설명:{ko:"자리가 양을 더 멀리서 잡아요",en:"Marks grab sheep from farther"} },
+  { 코드:"행운",   그림:"⭐", 등급:"드묾", 최대:5, 이름:{ko:"행운 별",en:"Lucky star"},       설명:{ko:"점수 +20%",en:"Score +20%"} },
+  { 코드:"부활",   그림:"💖", 등급:"특별", 최대:2, 이름:{ko:"두 번째 기회",en:"Second chance"}, 설명:{ko:"시간이 다 되면 한 번 더 +20초",en:"Time's up? Once more, +20s"} },
+];
+const 능력등급 = { 보통:{색:"#7cc46a", 무게:6, 글:{ko:"보통",en:"Common"}}, 드묾:{색:"#5a9ae8", 무게:3, 글:{ko:"드묾",en:"Rare"}}, 특별:{색:"#b678e0", 무게:1, 글:{ko:"특별",en:"Epic"}} };
+function 능력뽑기(가진, n) {              // 겹치지 않게 n개. 다 찬 능력은 안 나온다
+  let 후보 = 도전능력표.filter(k => (가진[k.코드]||0) < k.최대), 고른 = [];
+  while (고른.length < n && 후보.length) { const 합 = 후보.reduce((a,k)=>a+능력등급[k.등급].무게,0); let r = Math.random()*합;
+    const k = 후보.find(k => (r -= 능력등급[k.등급].무게) < 0) || 후보[0]; 고른.push(k); 후보 = 후보.filter(x => x !== k); }
+  return 고른; }
+function 도전기록(){ const d=저장.자료; d.대회 = d.대회 || {최고:{}}; return d.대회.도전 || (d.대회.도전 = {최고단계:0, 최고점수:0, 판수:0}); }
+const 도전최고 = d => (d.대회 && d.대회.도전 && d.대회.도전.최고단계) || 0;
+// 단계마다 양 수·시간. 40~90초. 뒤로 갈수록 자리가 양을 잡는 반경이 좁아진다(게임.도전판)
+function 도전설정(n) { const 양 = Math.min(9, 3 + Math.ceil(n*0.6));
+  return { 양, 초: Math.max(40, Math.min(90, 28 + 양*7 + (n<=2?6:0) - Math.floor(n/4)*2)) }; }
+// 비틀기 — 3단계 바람, 4단계 고집쟁이 양, 5단계 잠든 늑대. 6단계부터 하나씩 섞고, 9단계부터 둘, 14단계부터 셋
+function 도전비틀기(n) { if (n<3) return []; if (n===3) return ["바람"]; if (n===4) return ["고집"]; if (n===5) return ["늑대"];
+  const 모두 = ["바람","고집","늑대"].sort(() => Math.random()-0.5); return 모두.slice(0, n>=14 ? 3 : n>=9 ? 2 : 1); }
+function 도전자리(m, n) {                 // 줄 두 개 · 세모 · 세 줄 중 하나, 가운데를 조금씩 옮긴다
+  const d = 26, 꼴 = Math.floor(Math.random()*3), 줄 = [];
+  if (꼴 === 0) { 줄.push(Math.ceil(m/2)); if (m>1) 줄.push(Math.floor(m/2)); }
+  else if (꼴 === 1) { let 남 = m, k = 1; while (남 > 0) { const c = Math.min(k, 남, 4); 줄.push(c); 남 -= c; k++; } }
+  else { let 남 = m; while (남 > 0) { const c = Math.min(3, 남); 줄.push(c); 남 -= c; } }
+  const cx = 90 + Math.round((Math.random()-0.5)*20), cy = 160 + Math.round((Math.random()-0.5)*26), 자리 = [];
+  줄.forEach((c, i) => { const y = cy + (i - (줄.length-1)/2)*d; for (let j=0;j<c;j++) 자리.push({ x: Math.max(26, Math.min(154, cx + (j-(c-1)/2)*d)), y }); });
+  return 자리; }
+function 잠늑대자리(자리) {                // 네 귀퉁이 중 자리·개 출발점에서 가장 먼 곳
+  const 후보 = [{x:34,y:110},{x:146,y:110},{x:30,y:200},{x:150,y:224}];   // 왼쪽 아래는 조이스틱 자리라 비운다
+  const 먼 = p => Math.min(Math.hypot(p.x-90,p.y-250), ...자리.map(a=>Math.hypot(p.x-a.x,p.y-a.y)));
+  const p = 후보.reduce((a,b)=>먼(b)>먼(a)?b:a); return { x:p.x, y:p.y, r:36, 깸:false, t:0 }; }
 // 성격 — 강아지마다 하나씩. 마당 패턴이 성격을 본다 (형 2026-09-16)
 const 성격표 = ["활발", "겁많음", "느긋", "장난꾸러기", "차분"];
 function 성격정하기(아이디){ let h=0; for (const c of 아이디) h=(h*31+c.charCodeAt(0))%100000; return 성격표[h%성격표.length]; }
@@ -63,6 +100,8 @@ const 훈장표 = [
   { 코드:"늑대10", 글:{ko:"늑대 쫓기",en:"Wolf chaser"},      설명:{ko:"호루라기로 늑대 10번 쫓기",en:"Chase wolves 10 times"}, 값:d=>기록값(d,"늑대"), 목표:10, 뼈다귀:1 },
   { 코드:"늑대50", 글:{ko:"용감한 목동",en:"Brave herder"},   설명:{ko:"늑대 50번 쫓기",en:"Chase wolves 50 times"},     값:d=>기록값(d,"늑대"), 목표:50, 뼈다귀:3 },
   { 코드:"대회",   글:{ko:"첫 우승",en:"First win"},          설명:{ko:"대회에서 이기기",en:"Win a trial"},              값:d=>기록값(d,"대회"), 목표:1, 뼈다귀:3 },
+  { 코드:"도전5",  글:{ko:"도전자",en:"Challenger"},        설명:{ko:"도전 대회 5단계 깨기",en:"Clear round 5 in Challenge"},  값:d=>도전최고(d), 목표:5,  뼈다귀:2 },
+  { 코드:"도전10", 글:{ko:"대회의 별",en:"Trial star"},      설명:{ko:"도전 대회 10단계 깨기",en:"Clear round 10 in Challenge"}, 값:d=>도전최고(d), 목표:10, 뼈다귀:4 },
   { 코드:"쓰담50", 글:{ko:"쓰담쓰담",en:"Gentle hands"},      설명:{ko:"강아지 50번 쓰다듬기",en:"Pet dogs 50 times"},   값:d=>기록값(d,"쓰담"), 목표:50, 뼈다귀:1 },
   { 코드:"쓰담200",글:{ko:"쓰담 박사",en:"Petting pro"},      설명:{ko:"강아지 200번 쓰다듬기",en:"Pet dogs 200 times"}, 값:d=>기록값(d,"쓰담"), 목표:200, 뼈다귀:2 },
   { 코드:"공10",   글:{ko:"공 놀이",en:"Fetch fun"},          설명:{ko:"공 10번 물어오기",en:"Fetch the ball 10 times"}, 값:d=>기록값(d,"공"), 목표:10, 뼈다귀:1 },
