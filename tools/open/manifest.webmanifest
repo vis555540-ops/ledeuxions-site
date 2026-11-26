@@ -1,0 +1,20 @@
+{
+  "name": "아무 파일 열기 — Open Any File",
+  "short_name": "파일 열기",
+  "start_url": "/tools/open/",
+  "scope": "/tools/open/",
+  "display": "standalone",
+  "background_color": "#FAF9F5",
+  "theme_color": "#1F4E8C",
+  "lang": "ko",
+  "description": "이상한 확장자 파일을 설치·업로드 없이 브라우저에서 바로 엽니다.",
+  "icons": [
+    { "src": "/tools/open/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/tools/open/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "file_handlers": [
+    { "action": "/tools/open/", "accept": {
+      "application/octet-stream": [".hwp", ".hwpx", ".alz", ".egg", ".heic", ".heif", ".eml", ".msg", ".smi", ".psd", ".epub", ".7z", ".rar", ".vcf", ".ics", ".odt", ".ods", ".odp", ".rtf", ".tif", ".tiff"]
+    } }
+  ]
+}

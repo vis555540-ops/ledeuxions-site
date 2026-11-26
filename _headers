@@ -70,3 +70,13 @@
 
 /games/hanpan/
   Cache-Control: no-cache, must-revalidate
+
+# 아무 파일 열기 (2026-11-26) — 페이지(HTML)와 서비스워커는 늘 새것. 코드는 ?v= 판번호로 바꾼다.
+/tools/open/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/tools/open/
+  Cache-Control: no-cache, must-revalidate
+
+/tools/open/:ext/
+  Cache-Control: no-cache, must-revalidate

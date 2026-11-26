@@ -828,4 +828,37 @@
   <url><loc>https://ledeuxions.com/web-projects/malhae/tok/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ledeuxions.com/web-projects/malhae/yesno/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://ledeuxions.com/games/hanpan/</loc><lastmod>2026-11-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <!-- open:start -->
+  <url><loc>https://ledeuxions.com/tools/open/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/hwp/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/hwpx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/heic/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/eml/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/msg/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/alz/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/egg/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/7z/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/rar/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/zip/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/docx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/doc/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/xlsx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/xls/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/pptx/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/pdf/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/epub/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/smi/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/srt/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/psd/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/tiff/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/webp/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/avif/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/odt/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/rtf/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/vcf/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/ics/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/csv/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/mkv/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ledeuxions.com/tools/open/ttf/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <!-- open:end -->
 </urlset>
