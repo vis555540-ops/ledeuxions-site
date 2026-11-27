@@ -1,20 +1,63 @@
 {
   "name": "아무 파일 열기 — Open Any File",
   "short_name": "파일 열기",
+  "id": "/tools/open/",
   "start_url": "/tools/open/",
   "scope": "/tools/open/",
   "display": "standalone",
   "background_color": "#FAF9F5",
   "theme_color": "#1F4E8C",
   "lang": "ko",
-  "description": "이상한 확장자 파일을 설치·업로드 없이 브라우저에서 바로 엽니다.",
+  "description": "이상한 확장자 파일을 설치·업로드 없이 브라우저에서 바로 엽니다. 파일은 기기 밖으로 나가지 않아요.",
   "icons": [
     { "src": "/tools/open/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/tools/open/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "file_handlers": [
-    { "action": "/tools/open/", "accept": {
+    { "action": "/tools/open/", "launch_type": "single-client", "accept": {
+      "application/x-hwp": [".hwp"],
+      "application/haansofthwp": [".hwp"],
+      "application/vnd.hancom.hwp": [".hwp"],
+      "application/vnd.hancom.hwpx": [".hwpx"],
+      "application/hwp+zip": [".hwpx"],
+      "image/heic": [".heic"],
+      "image/heif": [".heif"],
+      "message/rfc822": [".eml"],
+      "application/vnd.ms-outlook": [".msg"],
+      "application/zip": [".zip"],
+      "application/x-alz": [".alz"],
+      "application/x-egg": [".egg"],
+      "application/x-7z-compressed": [".7z"],
+      "application/vnd.rar": [".rar"],
+      "application/pdf": [".pdf"],
+      "application/msword": [".doc"],
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+      "application/vnd.ms-excel": [".xls"],
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
+      "application/vnd.oasis.opendocument.text": [".odt"],
+      "application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+      "application/vnd.oasis.opendocument.presentation": [".odp"],
+      "application/rtf": [".rtf"],
+      "application/epub+zip": [".epub"],
+      "image/vnd.adobe.photoshop": [".psd"],
+      "image/tiff": [".tif", ".tiff"],
+      "text/vcard": [".vcf"],
+      "text/calendar": [".ics"],
+      "text/csv": [".csv"],
+      "application/x-subrip": [".srt"],
+      "application/smil": [".smi"],
       "application/octet-stream": [".hwp", ".hwpx", ".alz", ".egg", ".heic", ".heif", ".eml", ".msg", ".smi", ".psd", ".epub", ".7z", ".rar", ".vcf", ".ics", ".odt", ".ods", ".odp", ".rtf", ".tif", ".tiff"]
     } }
-  ]
+  ],
+  "share_target": {
+    "action": "https://ledeuxions.com/tools/open/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        { "name": "file", "accept": ["*/*", "application/octet-stream", ".hwp", ".hwpx", ".heic", ".eml", ".alz", ".egg", ".zip", ".docx", ".xlsx", ".pptx", ".pdf"] }
+      ]
+    }
+  }
 }

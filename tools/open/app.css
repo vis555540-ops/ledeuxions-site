@@ -177,3 +177,5 @@ details.hex pre{font-size:.75rem;overflow:auto;background:#fff;padding:10px;bord
 .privacy-mini .langbtn{padding:1px 10px;font-size:.75rem}
 #print{margin-left:auto}
 @media (max-width:560px){.fn{flex:1 1 calc(100% - 50px)}#zoomv{min-width:52px;font-size:.8rem}}
+/* 안드로이드 앱(TWA) 안: 결제 안내 숨김 (app.js IN_APP · CONFIG.appMode) */
+html.app .plan,html.app .passbtn,html.app h2[data-en="Free vs. day pass"],html.app details:has(> summary[data-en="What is free?"]),html.app details:has(> summary[data-en="Do I need an account?"]){display:none}

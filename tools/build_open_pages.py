@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / 'open'
 SITE = 'https://ledeuxions.com'
-V = '1'
+V = '2'
 # 무료/유료 방식은 app.js 의 CONFIG.mode 를 그대로 따른다 (글도 맞춰 바뀜)
 MODE = re.search(r"mode:\s*'(\w+)'", (ROOT / 'app.js').read_text(encoding='utf-8')).group(1)
 HALF = MODE == 'half'

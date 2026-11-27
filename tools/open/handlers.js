@@ -1,6 +1,6 @@
 // 형식별 처리기. 라이브러리는 그 형식 파일이 들어왔을 때만 받는다(첫 화면을 가볍게).
 // 모두 브라우저 안에서만 돈다. 서버로 보내는 것 없음.
-const V = '1';
+const V = '2';
 const RHWP = '/tools/hwp/lib/rhwp.js?v=0.8.6';     // HWP 뷰어와 같은 엔진 (판 올릴 때 여기도)
 const RHWP_WASM = '/tools/hwp/lib/rhwp_bg.wasm';
 

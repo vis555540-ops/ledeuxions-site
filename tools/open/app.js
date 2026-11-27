@@ -7,8 +7,19 @@ export const CONFIG = {
   passCheck: 'https://api.ledeuxions.com/pass/check',   // pdf300 과 같은 하루 이용권 열쇠
   buy: 'https://payhip.com/b/Bj4Ze',                     // $0.99 하루 이용권 (기존 상품)
   priceKo: '$0.99 (약 1,400원)', priceEn: '$0.99',
+  // 안드로이드 앱(TWA, com.ledeuxions.openany) 안에서는 결제를 안 보이고 전부 연다.
+  // Play 는 앱 안 디지털 상품을 외부 결제(Payhip)로 파는 걸 막는다 → 'free' 로 둔다. (웹은 그대로 mode 를 따름)
+  appMode: 'free',
 };
-const V = '1';
+const V = '2';
+
+// 앱 안인지: 시작 주소 ?app=1 · TWA 첫 진입 referrer · 같은 탭 기억(sessionStorage — 크롬 웹과 안 섞임)
+export const IN_APP = (() => {
+  let on = false;
+  try { on = new URLSearchParams(location.search).has('app') || document.referrer.startsWith('android-app://com.ledeuxions.openany') || sessionStorage.getItem('open_app') === '1'; } catch {}
+  if (on) { try { sessionStorage.setItem('open_app', '1'); } catch {} document.documentElement.classList.add('app'); }
+  return on;
+})();
 
 const $ = (s, r = document) => r.querySelector(s);
 const h = (tag, attrs = {}, ...kids) => {
@@ -60,7 +71,7 @@ const pass = {
     return d;
   },
 };
-export const unlocked = () => !!pass.get();
+export const unlocked = () => (IN_APP && CONFIG.appMode === 'free') || !!pass.get();
 const viewFull = () => CONFIG.mode === 'view_free' || unlocked();
 
 // ── 결제 안내창 ──
@@ -244,7 +255,7 @@ export async function openFile(file, opts = {}) {
   ctxNow = ctx;
   refreshPassUi();
   const modeNote = $('#modenote');
-  modeNote.textContent = ctx.full
+  modeNote.textContent = (IN_APP && CONFIG.appMode === 'free') ? '' : ctx.full
     ? (unlocked() ? L('전체 보기 · 이용권 사용 중', 'Full view · pass active') : L('전체 보기 무료 · 인쇄·저장은 이용권', 'Viewing is free · print/save need a pass'))
     : L('앞 절반 무료 미리보기', 'Free preview: first half');
   try {
@@ -319,7 +330,24 @@ function init() {
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'p' && document.body.classList.contains('viewing')) { e.preventDefault(); doPrint(); }
   });
-  // 설치한 앱(PWA)에서 「연결 프로그램」으로 열었을 때
+  // 안드로이드 「공유」로 받은 파일 — 서비스워커가 잠깐 기기 안 캐시에 넣어둔 것을 꺼낸다 (서버로 안 감)
+  const qs = new URLSearchParams(location.search);
+  if (qs.has('shared') && 'caches' in window) {
+    (async () => {
+      try {
+        const c = await caches.open('open-share');
+        const r = await c.match('shared-file');
+        if (r) {
+          const name = decodeURIComponent(r.headers.get('X-File-Name') || 'shared');
+          const blob = await r.blob();
+          await c.delete('shared-file');
+          openFile(new File([blob], name, { type: blob.type }));
+        } else say(L('공유받은 파일을 찾지 못했어요. 파일을 직접 골라 주세요.', 'Could not find the shared file. Please pick it directly.'), true);
+      } catch (e) { console.error(e); }
+    })();
+  }
+  if (qs.has('shared') || qs.has('app')) { try { history.replaceState(null, '', location.pathname); } catch {} }
+  // 설치한 앱(PWA·안드로이드 앱)에서 「연결 프로그램 / 다른 앱으로 열기」로 열었을 때
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async (p) => { if (p.files && p.files.length) openFile(await p.files[0].getFile()); });
   }

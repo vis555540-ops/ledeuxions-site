@@ -27,5 +27,17 @@
         "15:61:26:3E:2E:BB:30:97:EE:AF:93:A8:3D:9D:B6:58:D4:1C:E8:4B:E5:60:EA:08:2B:0C:A2:4D:61:66:00:34"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ledeuxions.openany",
+      "sha256_cert_fingerprints": [
+        "90:58:74:6B:FC:CD:AD:67:16:B3:E1:D2:C3:BA:51:3C:1C:61:54:81:79:86:CB:9E:71:90:F5:7B:AB:55:38:DD"
+      ]
+    }
   }
 ]
