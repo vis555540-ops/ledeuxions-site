@@ -1,0 +1,1700 @@
+{
+ "arm_anchor_fist": {
+  "kind": "fist",
+  "p0": [
+   29.8,
+   3.2
+  ],
+  "file": "arm_anchor_fist.webp",
+  "w": 60,
+  "h": 46,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.35
+ },
+ "arm_anchor_lower": {
+  "kind": "lower",
+  "p0": [
+   31.2,
+   17.8
+  ],
+  "p1": [
+   31.2,
+   110.8
+  ],
+  "file": "arm_anchor_lower.webp",
+  "w": 63,
+  "h": 115,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_anchor_upper": {
+  "kind": "upper",
+  "p0": [
+   32.2,
+   31.5
+  ],
+  "p1": [
+   32.2,
+   124.5
+  ],
+  "file": "arm_anchor_upper.webp",
+  "w": 64,
+  "h": 137,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "arm_cannon_fist": {
+  "kind": "fist",
+  "p0": [
+   28.7,
+   5.5
+  ],
+  "file": "arm_cannon_fist.webp",
+  "w": 60,
+  "h": 78,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.15
+ },
+ "arm_cannon_lower": {
+  "kind": "lower",
+  "p0": [
+   28.0,
+   12.0
+  ],
+  "p1": [
+   30.0,
+   105.0
+  ],
+  "file": "arm_cannon_lower.webp",
+  "w": 56,
+  "h": 110,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_cannon_upper": {
+  "kind": "upper",
+  "p0": [
+   24.7,
+   22.0
+  ],
+  "p1": [
+   25.6,
+   115.0
+  ],
+  "file": "arm_cannon_upper.webp",
+  "w": 50,
+  "h": 120,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_claw_fist": {
+  "kind": "fist",
+  "p0": [
+   29.9,
+   4.5
+  ],
+  "file": "arm_claw_fist.webp",
+  "w": 60,
+  "h": 65,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.3
+ },
+ "arm_claw_lower": {
+  "kind": "lower",
+  "p0": [
+   30.5,
+   16.4
+  ],
+  "p1": [
+   30.5,
+   109.4
+  ],
+  "file": "arm_claw_lower.webp",
+  "w": 61,
+  "h": 119,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_claw_upper": {
+  "kind": "upper",
+  "p0": [
+   31.7,
+   30.7
+  ],
+  "p1": [
+   31.7,
+   123.7
+  ],
+  "file": "arm_claw_upper.webp",
+  "w": 63,
+  "h": 135,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_drill_fist": {
+  "kind": "fist",
+  "p0": [
+   30.0,
+   5.4
+  ],
+  "file": "arm_drill_fist.webp",
+  "w": 60,
+  "h": 77,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_drill_lower": {
+  "kind": "lower",
+  "p0": [
+   16.3,
+   6.8
+  ],
+  "p1": [
+   18.2,
+   99.8
+  ],
+  "file": "arm_drill_lower.webp",
+  "w": 29,
+  "h": 106,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_drill_upper": {
+  "kind": "upper",
+  "p0": [
+   13.2,
+   6.2
+  ],
+  "p1": [
+   14.2,
+   99.1
+  ],
+  "file": "arm_drill_upper.webp",
+  "w": 23,
+  "h": 105,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_hammer_fist": {
+  "kind": "fist",
+  "p0": [
+   30.9,
+   3.8
+  ],
+  "file": "arm_hammer_fist.webp",
+  "w": 60,
+  "h": 54,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.5
+ },
+ "arm_hammer_lower": {
+  "kind": "lower",
+  "p0": [
+   30.4,
+   18.6
+  ],
+  "p1": [
+   30.4,
+   111.6
+  ],
+  "file": "arm_hammer_lower.webp",
+  "w": 62,
+  "h": 115,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_hammer_upper": {
+  "kind": "upper",
+  "p0": [
+   31.3,
+   30.5
+  ],
+  "p1": [
+   31.3,
+   123.5
+  ],
+  "file": "arm_hammer_upper.webp",
+  "w": 63,
+  "h": 135,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "arm_iron_fist": {
+  "kind": "fist",
+  "p0": [
+   30.4,
+   5.4
+  ],
+  "file": "arm_iron_fist.webp",
+  "w": 60,
+  "h": 77,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_iron_lower": {
+  "kind": "lower",
+  "p0": [
+   16.3,
+   6.8
+  ],
+  "p1": [
+   18.2,
+   99.8
+  ],
+  "file": "arm_iron_lower.webp",
+  "w": 29,
+  "h": 106,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_iron_upper": {
+  "kind": "upper",
+  "p0": [
+   12.7,
+   6.1
+  ],
+  "p1": [
+   13.6,
+   99.1
+  ],
+  "file": "arm_iron_upper.webp",
+  "w": 23,
+  "h": 105,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_ladle_fist": {
+  "kind": "fist",
+  "p0": [
+   30.1,
+   3.6
+  ],
+  "file": "arm_ladle_fist.webp",
+  "w": 60,
+  "h": 51,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.15
+ },
+ "arm_ladle_lower": {
+  "kind": "lower",
+  "p0": [
+   23.3,
+   7.8
+  ],
+  "p1": [
+   23.3,
+   100.8
+  ],
+  "file": "arm_ladle_lower.webp",
+  "w": 47,
+  "h": 104,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_ladle_upper": {
+  "kind": "upper",
+  "p0": [
+   24.6,
+   24.4
+  ],
+  "p1": [
+   24.6,
+   117.4
+  ],
+  "file": "arm_ladle_upper.webp",
+  "w": 49,
+  "h": 125,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_mujeok_fist": {
+  "kind": "fist",
+  "p0": [
+   27.5,
+   3.4
+  ],
+  "file": "arm_mujeok_fist.webp",
+  "w": 60,
+  "h": 49,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_mujeok_lower": {
+  "kind": "lower",
+  "p0": [
+   55.7,
+   12.5
+  ],
+  "p1": [
+   55.7,
+   105.5
+  ],
+  "file": "arm_mujeok_lower.webp",
+  "w": 114,
+  "h": 108,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_mujeok_upper": {
+  "kind": "upper",
+  "p0": [
+   32.5,
+   35.1
+  ],
+  "p1": [
+   37.5,
+   128.0
+  ],
+  "file": "arm_mujeok_upper.webp",
+  "w": 84,
+  "h": 137,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_pipe_fist": {
+  "kind": "fist",
+  "p0": [
+   27.7,
+   5.3
+  ],
+  "file": "arm_pipe_fist.webp",
+  "w": 60,
+  "h": 75,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_pipe_lower": {
+  "kind": "lower",
+  "p0": [
+   13.1,
+   8.5
+  ],
+  "p1": [
+   14.5,
+   101.5
+  ],
+  "file": "arm_pipe_lower.webp",
+  "w": 22,
+  "h": 108,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_pipe_upper": {
+  "kind": "upper",
+  "p0": [
+   6.3,
+   5.1
+  ],
+  "p1": [
+   6.1,
+   98.1
+  ],
+  "file": "arm_pipe_upper.webp",
+  "w": 12,
+  "h": 103,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_piston_fist": {
+  "kind": "fist",
+  "p0": [
+   30.5,
+   4.8
+  ],
+  "file": "arm_piston_fist.webp",
+  "w": 60,
+  "h": 68,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_piston_lower": {
+  "kind": "lower",
+  "p0": [
+   20.5,
+   6.8
+  ],
+  "p1": [
+   22.5,
+   99.8
+  ],
+  "file": "arm_piston_lower.webp",
+  "w": 33,
+  "h": 106,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_piston_upper": {
+  "kind": "upper",
+  "p0": [
+   18.3,
+   6.0
+  ],
+  "p1": [
+   19.2,
+   99.0
+  ],
+  "file": "arm_piston_upper.webp",
+  "w": 28,
+  "h": 105,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_spring_fist": {
+  "kind": "fist",
+  "p0": [
+   31.5,
+   5.5
+  ],
+  "file": "arm_spring_fist.webp",
+  "w": 60,
+  "h": 78,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_spring_lower": {
+  "kind": "lower",
+  "p0": [
+   10.8,
+   13.7
+  ],
+  "p1": [
+   16.0,
+   106.6
+  ],
+  "file": "arm_spring_lower.webp",
+  "w": 27,
+  "h": 114,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_spring_upper": {
+  "kind": "upper",
+  "p0": [
+   6.2,
+   5.2
+  ],
+  "p1": [
+   6.0,
+   98.2
+  ],
+  "file": "arm_spring_upper.webp",
+  "w": 12,
+  "h": 103,
+  "px": 3.0,
+  "sx": 1
+ },
+ "bat_aa": {
+  "kind": "bat",
+  "p0": [
+   45.8,
+   51.0
+  ],
+  "file": "bat_aa.webp",
+  "w": 92,
+  "h": 102,
+  "px": 3.0,
+  "sx": 1
+ },
+ "bat_car": {
+  "kind": "bat",
+  "p0": [
+   67.5,
+   51.0
+  ],
+  "file": "bat_car.webp",
+  "w": 135,
+  "h": 102,
+  "px": 3.0,
+  "sx": 1
+ },
+ "bat_moto": {
+  "kind": "bat",
+  "p0": [
+   60.4,
+   51.0
+  ],
+  "file": "bat_moto.webp",
+  "w": 121,
+  "h": 102,
+  "px": 3.0,
+  "sx": 1
+ },
+ "bat_solar": {
+  "kind": "bat",
+  "p0": [
+   49.5,
+   51.0
+  ],
+  "file": "bat_solar.webp",
+  "w": 99,
+  "h": 102,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_buoy": {
+  "kind": "head",
+  "p0": [
+   32.3,
+   120.0
+  ],
+  "file": "head_buoy.webp",
+  "w": 67,
+  "h": 129,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_can": {
+  "kind": "head",
+  "p0": [
+   46.5,
+   120.0
+  ],
+  "file": "head_can.webp",
+  "w": 95,
+  "h": 139,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_dome": {
+  "kind": "head",
+  "p0": [
+   35.8,
+   120.0
+  ],
+  "file": "head_dome.webp",
+  "w": 70,
+  "h": 121,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_kettle": {
+  "kind": "head",
+  "p0": [
+   51.5,
+   120.0
+  ],
+  "file": "head_kettle.webp",
+  "w": 122,
+  "h": 146,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_mirror": {
+  "kind": "head",
+  "p0": [
+   50.2,
+   120.0
+  ],
+  "file": "head_mirror.webp",
+  "w": 93,
+  "h": 145,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_mujeok": {
+  "kind": "head",
+  "p0": [
+   43.5,
+   120.0
+  ],
+  "file": "head_mujeok.webp",
+  "w": 88,
+  "h": 130,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_signal": {
+  "kind": "head",
+  "p0": [
+   34.4,
+   120.0
+  ],
+  "file": "head_signal.webp",
+  "w": 80,
+  "h": 130,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_welder": {
+  "kind": "head",
+  "p0": [
+   47.0,
+   120.0
+  ],
+  "file": "head_welder.webp",
+  "w": 91,
+  "h": 124,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_mujeok_foot": {
+  "kind": "foot",
+  "p0": [
+   26.1,
+   6.8
+  ],
+  "file": "leg_mujeok_foot.webp",
+  "w": 78,
+  "h": 49,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_mujeok_shin": {
+  "kind": "shin",
+  "p0": [
+   56.0,
+   13.6
+  ],
+  "p1": [
+   46.9,
+   139.3
+  ],
+  "file": "leg_mujeok_shin.webp",
+  "w": 93,
+  "h": 141,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_mujeok_thigh": {
+  "kind": "thigh",
+  "p0": [
+   55.0,
+   19.7
+  ],
+  "p1": [
+   46.4,
+   139.4
+  ],
+  "file": "leg_mujeok_thigh.webp",
+  "w": 104,
+  "h": 146,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_pogo_foot": {
+  "kind": "foot",
+  "p0": [
+   23.0,
+   8.8
+  ],
+  "file": "leg_pogo_foot.webp",
+  "w": 78,
+  "h": 72,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_pogo_shin": {
+  "kind": "shin",
+  "p0": [
+   22.1,
+   9.0
+  ],
+  "p1": [
+   24.6,
+   135.0
+  ],
+  "file": "leg_pogo_shin.webp",
+  "w": 38,
+  "h": 144,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_pogo_thigh": {
+  "kind": "thigh",
+  "p0": [
+   23.5,
+   7.8
+  ],
+  "p1": [
+   24.7,
+   127.8
+  ],
+  "file": "leg_pogo_thigh.webp",
+  "w": 35,
+  "h": 136,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_rocket_foot": {
+  "kind": "foot",
+  "p0": [
+   39.8,
+   8.1
+  ],
+  "file": "leg_rocket_foot.webp",
+  "w": 78,
+  "h": 66,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_rocket_shin": {
+  "kind": "shin",
+  "p0": [
+   15.9,
+   9.0
+  ],
+  "p1": [
+   18.4,
+   135.0
+  ],
+  "file": "leg_rocket_shin.webp",
+  "w": 29,
+  "h": 144,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_rocket_thigh": {
+  "kind": "thigh",
+  "p0": [
+   16.4,
+   7.8
+  ],
+  "p1": [
+   17.6,
+   127.8
+  ],
+  "file": "leg_rocket_thigh.webp",
+  "w": 26,
+  "h": 136,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_talon_foot": {
+  "kind": "foot",
+  "p0": [
+   29.9,
+   1.1
+  ],
+  "file": "leg_talon_foot.webp",
+  "w": 78,
+  "h": 33,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 2
+ },
+ "leg_talon_shin": {
+  "kind": "shin",
+  "p0": [
+   66.2,
+   -19.1
+  ],
+  "p1": [
+   48.9,
+   105.7
+  ],
+  "file": "leg_talon_shin.webp",
+  "w": 110,
+  "h": 114,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "leg_talon_thigh": {
+  "kind": "thigh",
+  "p0": [
+   35.4,
+   35.1
+  ],
+  "p1": [
+   61.4,
+   152.3
+  ],
+  "file": "leg_talon_thigh.webp",
+  "w": 102,
+  "h": 169,
+  "px": 3.0,
+  "sx": 0.75
+ },
+ "leg_tread_foot": {
+  "kind": "foot",
+  "p0": [
+   38.9,
+   8.8
+  ],
+  "file": "leg_tread_foot.webp",
+  "w": 78,
+  "h": 72,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_tread_shin": {
+  "kind": "shin",
+  "p0": [
+   22.2,
+   9.0
+  ],
+  "p1": [
+   24.7,
+   135.0
+  ],
+  "file": "leg_tread_shin.webp",
+  "w": 38,
+  "h": 144,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_tread_thigh": {
+  "kind": "thigh",
+  "p0": [
+   23.6,
+   7.8
+  ],
+  "p1": [
+   24.9,
+   127.8
+  ],
+  "file": "leg_tread_thigh.webp",
+  "w": 40,
+  "h": 136,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_wheel_foot": {
+  "kind": "foot",
+  "p0": [
+   38.2,
+   8.9
+  ],
+  "file": "leg_wheel_foot.webp",
+  "w": 78,
+  "h": 72,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_wheel_shin": {
+  "kind": "shin",
+  "p0": [
+   22.2,
+   9.0
+  ],
+  "p1": [
+   24.7,
+   135.0
+  ],
+  "file": "leg_wheel_shin.webp",
+  "w": 38,
+  "h": 144,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_wheel_thigh": {
+  "kind": "thigh",
+  "p0": [
+   23.6,
+   7.8
+  ],
+  "p1": [
+   24.8,
+   127.8
+  ],
+  "file": "leg_wheel_thigh.webp",
+  "w": 36,
+  "h": 136,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_boiler": {
+  "kind": "torso",
+  "p0": [
+   54.7,
+   168.0
+  ],
+  "p1": [
+   55.3,
+   0.0
+  ],
+  "file": "torso_boiler.webp",
+  "w": 100,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_drum": {
+  "kind": "torso",
+  "p0": [
+   55.4,
+   168.0
+  ],
+  "p1": [
+   52.0,
+   0.0
+  ],
+  "file": "torso_drum.webp",
+  "w": 99,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_engine": {
+  "kind": "torso",
+  "p0": [
+   76.1,
+   168.0
+  ],
+  "p1": [
+   75.6,
+   0.0
+  ],
+  "file": "torso_engine.webp",
+  "w": 137,
+  "h": 168,
+  "px": 3.0,
+  "sx": 0.95
+ },
+ "torso_fridge": {
+  "kind": "torso",
+  "p0": [
+   49.9,
+   168.0
+  ],
+  "p1": [
+   48.5,
+   0.0
+  ],
+  "file": "torso_fridge.webp",
+  "w": 97,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_mujeok": {
+  "kind": "torso",
+  "p0": [
+   93.8,
+   168.0
+  ],
+  "p1": [
+   53.8,
+   0.0
+  ],
+  "file": "torso_mujeok.webp",
+  "w": 163,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_safe": {
+  "kind": "torso",
+  "p0": [
+   45.0,
+   168.2
+  ],
+  "p1": [
+   45.4,
+   0.2
+  ],
+  "file": "torso_safe.webp",
+  "w": 98,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_toolbox": {
+  "kind": "torso",
+  "p0": [
+   78.9,
+   168.0
+  ],
+  "p1": [
+   69.0,
+   0.0
+  ],
+  "file": "torso_toolbox.webp",
+  "w": 144,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_washer": {
+  "kind": "torso",
+  "p0": [
+   63.6,
+   168.0
+  ],
+  "p1": [
+   62.9,
+   0.0
+  ],
+  "file": "torso_washer.webp",
+  "w": 126,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1.05
+ },
+ "arm_anchor_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   29.6,
+   3.2
+  ],
+  "file": "arm_anchor_fist_dmg.webp",
+  "w": 60,
+  "h": 46,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.35
+ },
+ "arm_anchor_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   27.1,
+   5.5
+  ],
+  "p1": [
+   22.1,
+   98.3
+  ],
+  "file": "arm_anchor_lower_dmg.webp",
+  "w": 45,
+  "h": 102,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_anchor_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   41.6,
+   39.8
+  ],
+  "p1": [
+   48.0,
+   132.5
+  ],
+  "file": "arm_anchor_upper_dmg.webp",
+  "w": 100,
+  "h": 139,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "arm_cannon_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   35.6,
+   4.7
+  ],
+  "file": "arm_cannon_fist_dmg.webp",
+  "w": 75,
+  "h": 68,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.15
+ },
+ "arm_cannon_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   28.5,
+   13.3
+  ],
+  "p1": [
+   18.6,
+   105.7
+  ],
+  "file": "arm_cannon_lower_dmg.webp",
+  "w": 59,
+  "h": 113,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_cannon_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   25.9,
+   23.9
+  ],
+  "p1": [
+   39.7,
+   115.9
+  ],
+  "file": "arm_cannon_upper_dmg.webp",
+  "w": 65,
+  "h": 129,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_claw_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   29.5,
+   4.5
+  ],
+  "file": "arm_claw_fist_dmg.webp",
+  "w": 58,
+  "h": 64,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.3
+ },
+ "arm_claw_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   28.5,
+   15.5
+  ],
+  "p1": [
+   28.5,
+   108.5
+  ],
+  "file": "arm_claw_lower_dmg.webp",
+  "w": 59,
+  "h": 118,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_claw_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   37.3,
+   32.1
+  ],
+  "p1": [
+   46.6,
+   124.6
+  ],
+  "file": "arm_claw_upper_dmg.webp",
+  "w": 70,
+  "h": 138,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_drill_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   30.0,
+   5.4
+  ],
+  "file": "arm_drill_fist_dmg.webp",
+  "w": 60,
+  "h": 77,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_hammer_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   30.7,
+   3.8
+  ],
+  "file": "arm_hammer_fist_dmg.webp",
+  "w": 59,
+  "h": 54,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.5
+ },
+ "arm_hammer_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   37.2,
+   39.3
+  ],
+  "p1": [
+   37.9,
+   132.3
+  ],
+  "file": "arm_hammer_lower_dmg.webp",
+  "w": 76,
+  "h": 136,
+  "px": 3.0,
+  "sx": 0.85
+ },
+ "arm_hammer_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   28.5,
+   27.3
+  ],
+  "p1": [
+   28.5,
+   120.3
+  ],
+  "file": "arm_hammer_upper_dmg.webp",
+  "w": 57,
+  "h": 122,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "arm_iron_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   30.4,
+   5.4
+  ],
+  "file": "arm_iron_fist_dmg.webp",
+  "w": 60,
+  "h": 77,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_ladle_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   15.8,
+   3.2
+  ],
+  "file": "arm_ladle_fist_dmg.webp",
+  "w": 54,
+  "h": 46,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 1.15
+ },
+ "arm_ladle_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   14.9,
+   6.1
+  ],
+  "p1": [
+   21.5,
+   98.9
+  ],
+  "file": "arm_ladle_lower_dmg.webp",
+  "w": 49,
+  "h": 104,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_ladle_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   39.8,
+   24.2
+  ],
+  "p1": [
+   16.4,
+   114.2
+  ],
+  "file": "arm_ladle_upper_dmg.webp",
+  "w": 75,
+  "h": 121,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_mujeok_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   25.7,
+   3.6
+  ],
+  "file": "arm_mujeok_fist_dmg.webp",
+  "w": 60,
+  "h": 51,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_mujeok_lower_dmg": {
+  "kind": "lower",
+  "p0": [
+   52.4,
+   18.9
+  ],
+  "p1": [
+   65.2,
+   111.0
+  ],
+  "file": "arm_mujeok_lower_dmg.webp",
+  "w": 118,
+  "h": 114,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_mujeok_upper_dmg": {
+  "kind": "upper",
+  "p0": [
+   39.1,
+   34.4
+  ],
+  "p1": [
+   35.2,
+   127.3
+  ],
+  "file": "arm_mujeok_upper_dmg.webp",
+  "w": 93,
+  "h": 135,
+  "px": 3.0,
+  "sx": 1
+ },
+ "arm_pipe_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   27.7,
+   5.3
+  ],
+  "file": "arm_pipe_fist_dmg.webp",
+  "w": 60,
+  "h": 75,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_piston_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   30.5,
+   4.8
+  ],
+  "file": "arm_piston_fist_dmg.webp",
+  "w": 60,
+  "h": 68,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "arm_spring_fist_dmg": {
+  "kind": "fist",
+  "p0": [
+   31.5,
+   5.5
+  ],
+  "file": "arm_spring_fist_dmg.webp",
+  "w": 60,
+  "h": 78,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "head_buoy_dmg": {
+  "kind": "head",
+  "p0": [
+   42.2,
+   115.8
+  ],
+  "file": "head_buoy_dmg.webp",
+  "w": 81,
+  "h": 129,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_can_dmg": {
+  "kind": "head",
+  "p0": [
+   46.5,
+   120.0
+  ],
+  "file": "head_can_dmg.webp",
+  "w": 95,
+  "h": 139,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_dome_dmg": {
+  "kind": "head",
+  "p0": [
+   35.8,
+   120.0
+  ],
+  "file": "head_dome_dmg.webp",
+  "w": 70,
+  "h": 121,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_kettle_dmg": {
+  "kind": "head",
+  "p0": [
+   44.1,
+   128.2
+  ],
+  "file": "head_kettle_dmg.webp",
+  "w": 114,
+  "h": 149,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_mirror_dmg": {
+  "kind": "head",
+  "p0": [
+   51.8,
+   116.7
+  ],
+  "file": "head_mirror_dmg.webp",
+  "w": 102,
+  "h": 144,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_mujeok_dmg": {
+  "kind": "head",
+  "p0": [
+   44.7,
+   117.9
+  ],
+  "file": "head_mujeok_dmg.webp",
+  "w": 92,
+  "h": 130,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_signal_dmg": {
+  "kind": "head",
+  "p0": [
+   34.4,
+   120.0
+  ],
+  "file": "head_signal_dmg.webp",
+  "w": 80,
+  "h": 130,
+  "px": 3.0,
+  "sx": 1
+ },
+ "head_welder_dmg": {
+  "kind": "head",
+  "p0": [
+   47.0,
+   120.0
+  ],
+  "file": "head_welder_dmg.webp",
+  "w": 91,
+  "h": 124,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_mujeok_foot_dmg": {
+  "kind": "foot",
+  "p0": [
+   38.7,
+   5.9
+  ],
+  "file": "leg_mujeok_foot_dmg.webp",
+  "w": 63,
+  "h": 53,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0
+ },
+ "leg_mujeok_shin_dmg": {
+  "kind": "shin",
+  "p0": [
+   63.5,
+   12.2
+  ],
+  "p1": [
+   49.8,
+   137.5
+  ],
+  "file": "leg_mujeok_shin_dmg.webp",
+  "w": 131,
+  "h": 141,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_mujeok_thigh_dmg": {
+  "kind": "thigh",
+  "p0": [
+   61.8,
+   18.5
+  ],
+  "p1": [
+   50.8,
+   138.0
+  ],
+  "file": "leg_mujeok_thigh_dmg.webp",
+  "w": 135,
+  "h": 145,
+  "px": 3.0,
+  "sx": 1
+ },
+ "leg_talon_foot_dmg": {
+  "kind": "foot",
+  "p0": [
+   27.7,
+   1.1
+  ],
+  "file": "leg_talon_foot_dmg.webp",
+  "w": 57,
+  "h": 31,
+  "px": 3.0,
+  "sx": 1,
+  "wrist": 0,
+  "scale": 2
+ },
+ "leg_talon_shin_dmg": {
+  "kind": "shin",
+  "p0": [
+   83.6,
+   -10.0
+  ],
+  "p1": [
+   50.3,
+   111.5
+  ],
+  "file": "leg_talon_shin_dmg.webp",
+  "w": 129,
+  "h": 128,
+  "px": 3.0,
+  "sx": 0.8
+ },
+ "leg_talon_thigh_dmg": {
+  "kind": "thigh",
+  "p0": [
+   53.4,
+   38.7
+  ],
+  "p1": [
+   105.5,
+   146.8
+  ],
+  "file": "leg_talon_thigh_dmg.webp",
+  "w": 139,
+  "h": 166,
+  "px": 3.0,
+  "sx": 0.75
+ },
+ "torso_boiler_dmg": {
+  "kind": "torso",
+  "p0": [
+   54.7,
+   168.0
+  ],
+  "p1": [
+   55.3,
+   0.0
+  ],
+  "file": "torso_boiler_dmg.webp",
+  "w": 100,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_drum_dmg": {
+  "kind": "torso",
+  "p0": [
+   55.4,
+   168.0
+  ],
+  "p1": [
+   52.0,
+   0.0
+  ],
+  "file": "torso_drum_dmg.webp",
+  "w": 99,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_engine_dmg": {
+  "kind": "torso",
+  "p0": [
+   81.1,
+   168.0
+  ],
+  "p1": [
+   78.9,
+   0.0
+  ],
+  "file": "torso_engine_dmg.webp",
+  "w": 151,
+  "h": 168,
+  "px": 3.0,
+  "sx": 0.95
+ },
+ "torso_fridge_dmg": {
+  "kind": "torso",
+  "p0": [
+   49.9,
+   168.0
+  ],
+  "p1": [
+   48.5,
+   0.0
+  ],
+  "file": "torso_fridge_dmg.webp",
+  "w": 97,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_mujeok_dmg": {
+  "kind": "torso",
+  "p0": [
+   94.1,
+   167.7
+  ],
+  "p1": [
+   38.8,
+   0.0
+  ],
+  "file": "torso_mujeok_dmg.webp",
+  "w": 163,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_safe_dmg": {
+  "kind": "torso",
+  "p0": [
+   45.0,
+   168.2
+  ],
+  "p1": [
+   45.4,
+   0.2
+  ],
+  "file": "torso_safe_dmg.webp",
+  "w": 98,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_toolbox_dmg": {
+  "kind": "torso",
+  "p0": [
+   74.1,
+   164.8
+  ],
+  "p1": [
+   76.4,
+   0.0
+  ],
+  "file": "torso_toolbox_dmg.webp",
+  "w": 144,
+  "h": 165,
+  "px": 3.0,
+  "sx": 1
+ },
+ "torso_washer_dmg": {
+  "kind": "torso",
+  "p0": [
+   64.4,
+   168.5
+  ],
+  "p1": [
+   67.3,
+   0.0
+  ],
+  "file": "torso_washer_dmg.webp",
+  "w": 141,
+  "h": 168,
+  "px": 3.0,
+  "sx": 1.05
+ }
+}

@@ -51,7 +51,7 @@ footer{margin-top:34px;text-align:center;color:#5d6b7c;font-size:.78rem;line-hei
   background:linear-gradient(180deg,rgba(255,209,102,.08),rgba(255,209,102,0) 70%)}
 .ours h2{margin:0 0 4px;font-size:1.2rem}
 .ours .lead{margin:0 0 14px;color:var(--dim);font-size:.85rem;line-height:1.5;word-break:keep-all}
-.ogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .og{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);
   border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .12s ease,border-color .12s ease}
 a.og:hover{border-color:var(--hot)}
@@ -82,8 +82,17 @@ a.og:active{transform:scale(.98)}
 
 <section class="ours" id="ours" aria-labelledby="ours-title">
   <h2 id="ours-title">⭐ 우리가 만든 게임</h2>
-  <p class="lead">L.D 가 처음부터 직접 만든 게임입니다. 바깥 가게 게임은 새 창으로, 버텨라는 여기서 바로 열립니다.</p>
+  <p class="lead">L.D 가 처음부터 직접 만든 게임입니다. 바깥 가게 게임은 새 창으로, 고철 챔피언·버텨라는 여기서 바로 열립니다.</p>
   <div class="ogrid">
+
+    <a class="og" href="/games/scrap-champ/">
+      <img src="/assets/ourgames/scrap-champ.webp" alt="고철 챔피언 — 고철로 만든 로봇 둘이 링 앞에 선 첫 화면" width="400" height="400" loading="lazy">
+      <span class="ob">
+        <span class="on">고철 챔피언 <small style="font-weight:400;color:var(--dim)">Scrap Champ</small></span>
+        <span class="od">고물상에서 주운 깡통·수도관으로 로봇을 조립해 골목 링부터 세계 챔피언까지. 결제·뽑기 없음.</span>
+        <span class="where">새로 나옴 · 바로 하기 →</span>
+      </span>
+    </a>
 
     <a class="og" href="https://playgama.ai/play/xi3a55rlxkzrsf" target="_blank" rel="noopener">
       <img src="/assets/ourgames/wobble-brawl.webp" alt="Wobble Brawl — 빨간 막대 인간이 망치를 휘두르는 장면" width="400" height="400" loading="lazy">

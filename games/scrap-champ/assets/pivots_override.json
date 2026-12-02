@@ -1,0 +1,19 @@
+{
+ "torso_washer": { "sx": 1.05 }, "torso_washer_dmg": { "sx": 1.05 },
+ "torso_engine": { "sx": 0.95 }, "torso_engine_dmg": { "sx": 0.95 },
+ "arm_anchor_upper": { "sx": 0.8 }, "arm_anchor_upper_dmg": { "sx": 0.8 },
+ "arm_anchor_lower": { "sx": 0.85 }, "arm_anchor_lower_dmg": { "sx": 0.85 },
+ "arm_anchor_fist": { "scale": 1.35 }, "arm_anchor_fist_dmg": { "scale": 1.35 },
+ "arm_ladle_fist": { "scale": 1.15 }, "arm_ladle_fist_dmg": { "scale": 1.15 },
+ "arm_hammer_upper": { "sx": 0.8 }, "arm_hammer_upper_dmg": { "sx": 0.8 },
+ "arm_hammer_lower": { "sx": 0.85 }, "arm_hammer_lower_dmg": { "sx": 0.85 },
+ "arm_hammer_fist": { "scale": 1.5 }, "arm_hammer_fist_dmg": { "scale": 1.5 },
+ "arm_claw_fist": { "scale": 1.3 }, "arm_claw_fist_dmg": { "scale": 1.3 },
+ "arm_cannon_upper": { "sx": 0.85 }, "arm_cannon_upper_dmg": { "sx": 0.85 },
+ "arm_cannon_fist": { "scale": 1.15 }, "arm_cannon_fist_dmg": { "scale": 1.15 },
+ "leg_talon_thigh": { "sx": 0.75 }, "leg_talon_thigh_dmg": { "sx": 0.75 },
+ "leg_talon_shin": { "sx": 0.8 }, "leg_talon_shin_dmg": { "sx": 0.8 },
+ "leg_talon_foot": { "scale": 2 }, "leg_talon_foot_dmg": { "scale": 2 },
+ "head_mujeok": { "scale": 1.3, "noTint": true }, "head_mujeok_dmg": { "scale": 1.3, "noTint": true },
+ "torso_mujeok": { "sx": 1.1, "noTint": true, "hideBatt": true }, "torso_mujeok_dmg": { "sx": 1.1, "noTint": true, "hideBatt": true }
+}
