@@ -382,3 +382,12 @@ body[data-mode="menu"] #testTag { left: auto; right: 4px; bottom: auto; top: 4px
 /* 조립: 로봇 미리보기는 작업대 앞에 섬 */
 .panel.garage .bl canvas { background: url(assets/garage/prop_workbench.webp?v=20261202a) 50% 96% / 94% auto no-repeat, radial-gradient(ellipse 60% 40% at 50% 92%, rgba(0,0,0,.45), transparent 70%); }
 .panel.garage .sb i { background: linear-gradient(90deg, #d65a2c, var(--gold)); }
+/* 랭킹의 탑: 최고 층 순위판·설계도 */
+.tboard { list-style: none; margin: 6px auto; padding: 0; max-width: 420px; text-align: left; font-size: 17px; }
+.tboard li { padding: 4px 8px; border-bottom: 1px dashed rgba(255, 226, 168, .22); }
+.tboard li i { display: inline-block; width: 26px; font-style: normal; opacity: .65; }
+.tboard li b { float: right; color: var(--gold); }
+.tboard li.me { color: #7dff9a; font-weight: bold; }
+.thead .tcls button { font-size: 13px; padding: 3px 9px; }
+.thead .tcls button.on { outline: 2px solid var(--gold); }
+.tbp { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; font-size: 14px; }

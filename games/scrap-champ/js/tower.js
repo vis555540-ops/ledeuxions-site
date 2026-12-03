@@ -95,3 +95,22 @@ export function recommendStyle(recs) {
   const style = guard > 0.35 ? 'turtle' : apm >= 45 ? 'rusher' : cnt >= 0.36 ? 'counter' : jpm >= 6 ? 'speedy' : 'rusher';
   return { style, enough: true, guard, cnt, apm, jpm, s };
 }
+
+// ── 방어 기록 (tower.md 6절): 서버가 준 내 로봇 전적(bots: [{ id, cls, w, l }])과 지난번 본 값의 차이.
+// 「네 로봇이 그동안 12번 싸워 7번 막았어」. 막은 횟수 × 5 게임 돈, 하루 100 까지. 본 값은 tw.def 에 적어 한 번만 준다.
+export const DEF_PAY = 5, DEF_DAY_MAX = 100;
+export function defenseReport(tw, bots, day) {
+  tw.def = tw.def || {};
+  if (tw.defDay !== day) { tw.defDay = day; tw.defPaid = 0; }
+  let fights = 0, held = 0;
+  for (const b of bots || []) {
+    if (!b || ![1, 2, 3].includes(b.cls) || !Number.isInteger(b.w) || !Number.isInteger(b.l) || b.w < 0 || b.l < 0) continue;
+    const prev = tw.def[b.cls] && tw.def[b.cls].id === b.id ? tw.def[b.cls] : { w: 0, l: 0 };
+    const dw = Math.max(0, b.w - prev.w), dl = Math.max(0, b.l - prev.l);
+    fights += dw + dl; held += dw;
+    tw.def[b.cls] = { id: b.id, w: b.w, l: b.l };
+  }
+  const pay = Math.max(0, Math.min(held * DEF_PAY, DEF_DAY_MAX - (tw.defPaid || 0)));
+  tw.defPaid = (tw.defPaid || 0) + pay;
+  return { fights, held, pay };
+}

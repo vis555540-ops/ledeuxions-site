@@ -28,6 +28,7 @@ import { GFX, autoTick, setMode as setGfx, gfxLabel, saveGfx } from './gfx.js';
 import { ghostCfg } from './ghost.js';
 import { TOWER_NAME, TOWER_NEED, CLASS_NAME, towerState, roundSecs, repairTime, newTally, tally, pushStat } from './tower.js';
 import { initTower } from './towerui.js';
+import { makeNet, pickApi } from './tower_net.js';
 
 const BASE_KEY = 'gocheol_champ_v1';
 // 시험용 「다 깬 상태」: ?allclear 또는 ?다깸 → 저장 칸을 따로 씀(진짜 저장은 안 건드림), 세계 랭킹에도 안 올림
@@ -35,6 +36,8 @@ const QS = new URLSearchParams(location.search);
 const DEV = /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname);
 const ALLCLEAR = DEV && (QS.has('allclear') || QS.has('다깸'));
 const KEY = ALLCLEAR ? BASE_KEY + '_allclear' : BASE_KEY;
+// 랭킹의 탑 서버: ?allclear·?testwin(시험 배지)·자동 시험 브라우저에서는 진짜 서버에 아무것도 안 보냄 (js/tower_net.js pickApi)
+const towerNet = makeNet({ api: pickApi({ qs: QS, test: ALLCLEAR || QS.has('testwin'), webdriver: navigator.webdriver }), fetch: (...a) => fetch(...a), storage: (() => { try { return localStorage; } catch (e) { return null; } })(), online: () => navigator.onLine });
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 // 캔버스 해상도: 화면 픽셀에 맞추되 그래픽 설정 상한(높음 2 · 보통 1.25 · 낮음 1)
 export let RES = 1;
@@ -606,6 +609,7 @@ function startTowerFight(run, fl) {
 const tower = initTower({
   T, ui, money, overlay, preview, iconImg, store, eqParts, robotWeight, botName, setMode, goVillage, leave: () => leave(),
   getSave: () => save, boardName: () => myBest().name, startFight: startTowerFight,
+  net: towerNet,
   endFight: () => { F = null; frame.menuDrawn = false; setMode('menu'); playBgm('town'); },
   // 층 사이 정비 한 번 (코너 정비와 같은 미니게임, 시간은 층이 정함)
   repair: (parts, time, doneLabel, onDone) => {
@@ -682,7 +686,8 @@ function result() {
   const dmg = SLOTS.map(s => [s, item(save.eq[s])]).filter(([, it]) => it.cond < 100);
   // 세계 랭킹: 진척이 있으면(승리) 종합 점수를 올려 본다(새 최고일 때만 서버로)
   let rankLine = '';
-  if (win && spec.kind === 'career' && !ALLCLEAR) submitRun({ score: runScore(), tier: bossesBeaten(), dmg: save.bossDmg, clean: Object.keys(save.cleanBoss).length }).then(r => { if (r && r.rank) { const el = document.getElementById('rankLine'); if (el) el.innerHTML = `🌍 ${T('세계', 'World')} #${r.rank} · ${T('점수', 'Score')} ${runScore().toLocaleString()}`; } });
+  // 세계 랭킹: ?allclear·?testwin(시험 배지)·자동 시험 브라우저에서는 진짜 서버에 안 올림 (탑과 같은 선)
+  if (win && spec.kind === 'career' && !ALLCLEAR && !QS.has('testwin') && !navigator.webdriver) submitRun({ score: runScore(), tier: bossesBeaten(), dmg: save.bossDmg, clean: Object.keys(save.cleanBoss).length }).then(r => { if (r && r.rank) { const el = document.getElementById('rankLine'); if (el) el.innerHTML = `🌍 ${T('세계', 'World')} #${r.rank} · ${T('점수', 'Score')} ${runScore().toLocaleString()}`; } });
   const newVillage = champ ? VILLAGES.find(v => v.unlock && v.unlock.beat === CAREER[spec.idx].id) : null; // 이 보스가 여는 마을
   const nextTier = champ ? TIERS[TIERS.findIndex(t => t.id === CAREER[spec.idx].tier) + 1] : null;
   const bossPortrait = win && boss ? artImg(bossPortraitSrc(CAREER[spec.idx].id), 'bossportrait') : '';
@@ -851,5 +856,5 @@ window.__game = {
   },
   SCENES, VILLAGES, openBus, rideTo: id => rideTo(villageById(id)), goTown, goVillage, get town() { return town; }, openGarage, openShop, openJunk, openRing, preFight, title, records, openBoard,
   newGame() { save = newSave(); store(); goVillage(); },
-  TOWER_NAME, tower, get towerState() { return towerState(save); }, get fightCtx() { return fightCtx; },
+  TOWER_NAME, tower, towerNet, get towerState() { return towerState(save); }, get fightCtx() { return fightCtx; },
 };
