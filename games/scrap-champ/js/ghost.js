@@ -7,6 +7,7 @@
 import { PARTS, SLOTS, SLOT_TYPE } from './data.js';
 import { SCRAP, SEGS, MAX_ATTACH, BASE_LIM, physics, clampPose } from './scrap.js';
 import { forgedStats, MATS } from './forge.js';
+import { STEP_MAX } from './moves.js';
 
 export const TV = 't-20261202';            // 부품 표 판 번호 (PARTS·SCRAP 이 바뀌면 올림)
 export const MAX_BODY = 16 * 1024, MAX_BUILD = 12 * 1024, MAX_CUSTOM = 8;
@@ -48,7 +49,7 @@ export function exportBuild(src) {
   });
   const custom = (src.custom || []).filter(c => c && c.slot).slice(0, MAX_CUSTOM).map(c => ({
     limb: c.limb, ai: c.ai, slot: c.slot,
-    keys: c.keys.map(k => ({ p: { lean: r2(k.p.lean), aF: k.p.aF.map(r2), aB: k.p.aB.map(r2), lF: k.p.lF.map(r2), lB: k.p.lB.map(r2), dx: r2(k.p.dx || 0), dy: r2(k.p.dy || 0), rot: r2(k.p.rot || 0) }, t: Math.round(k.t) })),
+    keys: c.keys.map(k => ({ p: { lean: r2(k.p.lean), aF: k.p.aF.map(r2), aB: k.p.aB.map(r2), lF: k.p.lF.map(r2), lB: k.p.lB.map(r2), dx: r2(k.p.dx || 0), dy: r2(k.p.dy || 0), rot: r2(k.p.rot || 0) }, t: Math.round(k.t), ...(k.step ? { step: Math.max(0, Math.min(STEP_MAX, Math.round(k.step))) } : {}) })),
   }));
   return { parts, attach, custom };
 }
@@ -117,7 +118,10 @@ export function validateBuild(b) {
         for (const [n, [lo, hi]] of Object.entries(POSE_NUM)) { const v = p[n] == null && n !== 'lean' ? 0 : p[n]; if (!num(v)) return bad(k + '.keys.p.' + n); q[n] = Math.max(lo, Math.min(hi, v)); }
         for (const n of POSE_PAIR) { const v = p[n]; if (!Array.isArray(v) || v.length !== 2 || !num(v[0]) || !num(v[1])) return bad(k + '.keys.p.' + n); q[n] = [v[0], v[1]]; }
         const c2 = clampPose(q, BASE_LIM);
-        keys.push({ p: { lean: r2(c2.lean), aF: c2.aF.map(r2), aB: c2.aB.map(r2), lF: c2.lF.map(r2), lB: c2.lB.map(r2), dx: r2(q.dx), dy: r2(q.dy), rot: r2(q.rot) }, t: ky.t });
+        // 앞으로 나가기 (12/4): 없으면 0. 0~STEP_MAX 정수만. 0 이면 칸을 안 넣음 → 옛 로봇과 JSON 이 똑같음
+        const stp = ky.step == null ? 0 : ky.step;
+        if (!Number.isInteger(stp) || stp < 0 || stp > STEP_MAX) return bad(k + '.keys.step');
+        keys.push({ p: { lean: r2(c2.lean), aF: c2.aF.map(r2), aB: c2.aB.map(r2), lF: c2.lF.map(r2), lB: c2.lB.map(r2), dx: r2(q.dx), dy: r2(q.dy), rot: r2(q.rot) }, t: ky.t, ...(stp ? { step: stp } : {}) });
       }
       custom.push({ limb: c.limb, ai: c.ai, slot: c.slot, keys });
     }
@@ -161,7 +165,7 @@ const attachFor = a => a.type === 'forged' ? { type: a.type, seg: a.seg, t: a.t,
 export function ghostCfg(build, o = {}) {
   return {
     parts: cfgParts(build.parts), attach: build.attach.map(attachFor), paint: o.paint,
-    custom: build.custom.map((c, i) => ({ ...c, keys: c.keys.map(k => ({ p: { ...k.p }, t: k.t })), name: (o.names && o.names[i]) || (o.owner ? [`${o.owner} 의 기술 ${i + 1}`, `${o.owner}'s move ${i + 1}`] : ['탑 기술 ' + (i + 1), 'Tower move ' + (i + 1)]) })),
+    custom: build.custom.map((c, i) => ({ ...c, keys: c.keys.map(k => ({ p: { ...k.p }, t: k.t, ...(k.step ? { step: k.step } : {}) })), name: (o.names && o.names[i]) || (o.owner ? [`${o.owner} 의 기술 ${i + 1}`, `${o.owner}'s move ${i + 1}`] : ['탑 기술 ' + (i + 1), 'Tower move ' + (i + 1)]) })),
   };
 }
 export const buildWeight = build => physics(cfgParts(build.parts), build.attach.map(attachFor), PARTS).M;

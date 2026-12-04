@@ -399,3 +399,5 @@ label.vol { display: flex; align-items: center; gap: 10px; font-family: "Gowun D
 label.vol span { min-width: 5.2em; text-align: left; white-space: nowrap; }
 label.vol b { min-width: 2.2em; text-align: right; color: #ffd23f; }
 label.vol input[type=range] { flex: 1; min-width: 120px; height: 28px; accent-color: #ffb000; touch-action: none; cursor: pointer; }
+.ekey .steplab { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.ekey .steplab select { font-size: 11px; padding: 0 2px; }

@@ -82,7 +82,7 @@ class Fighter {
     this.customMoves = {};
     for (const c of this.custom) {
       const ls = this.st[c.limb];
-      const mv = balance(c, { wt: ls.wt, pow: ls.rawPow });
+      const mv = balance(c, { wt: ls.wt, pow: ls.rawPow, spd: ls.spd, walk: this.st.walk });
       this.customMoves[c.slot] = mv;
     }
     this.buildSpecials();

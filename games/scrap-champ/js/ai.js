@@ -103,7 +103,7 @@ export function makeAI(styleName, seed = 3, over = {}) {
     if (m.cmSrc !== me.customMoves) {
       m.cmSrc = me.customMoves;
       m.cm = Object.entries(me.customMoves || {}).filter(([s]) => CKEY[s] || s === '22P' || s === '22K').map(([slot, mv]) => ({
-        slot, mv, key: CKEY[slot], range: mv.info.reach + (mv.limb[0] === 'l' ? 18 : 12) + ((me.st.reach && me.st.reach[mv.limb]) || 0),
+        slot, mv, key: CKEY[slot], range: mv.info.reach + (mv.info.travelHit || 0) + (mv.limb[0] === 'l' ? 18 : 12) + ((me.st.reach && me.st.reach[mv.limb]) || 0),
         startup: Math.ceil(mv.info.startup * ((me.st[mv.limb] || {}).spd || 1)) + (CKEY[slot] ? 0 : 5), fast: mv.info.startup * ((me.st[mv.limb] || {}).spd || 1) <= 9.5,
       }));
     }

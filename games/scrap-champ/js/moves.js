@@ -146,15 +146,33 @@ export function poseAt(mv, tl, frame, base) {
 // def: {name, limb, keys:[{p,t}], ai, slot}   limbStats: {wt, pow, spd}
 const LIMB_END = { aF: 'hF', aB: 'hB', lF: 'fF', lB: 'fB' };
 const LIMB_KEY = { aF: 'aF', aB: 'aB', lF: 'lF', lB: 'lB' };
+// 앞으로 나가기(12/4 형 「원투쓰리 자세가 전진이 안 돼」): 자세마다 step 0~3칸. 한 칸 = STEP_PX.
+//  ① 다 합쳐 나갈 수 있는 거리는 다리 걷는 힘(st.walk)에 묶임: stepCap(walk). 넘으면 칸마다 같은 비율로 줄임
+//  ② 한 프레임에 STEP_VMAX 보다 빨리 못 감 → 많이 나가는 자세는 시간이 늘어남(무거운 팔처럼)
+//  ③ 나간 만큼 빈틈(rec)이 늘어남 → 막히면 더 크게 혼남. 거리 없는 옛 기술은 예전과 똑같음
+export const STEP_PX = 14, STEP_MAX = 3, STEP_VMAX = 6, STEP_REC = 0.1;
+export const stepCap = walk => Math.round((walk || 3.1) * 20);
+// 싸움(fight.js attack)과 같은 규칙으로 vx 를 굴려 frame 까지 나간 거리 (vx 구간 밖이면 0.7배씩 줄어듦)
+export function travelAt(mv, frame) {
+  if (!mv.vx) return 0;
+  let x = 0, v = 0;
+  for (let f = 1; f <= frame; f++) { let set = false; for (const [a, b, s] of mv.vx) if (f >= a && f < b) { v = s; set = true; } if (!set) v *= 0.7; x += v; }
+  return x;
+}
 export function balance(def, limbStats = { wt: 1, pow: 0, spd: 0 }) {
   const end = LIMB_END[def.limb], lk = LIMB_KEY[def.limb];
   const wt = limbStats.wt || 1;
+  const steps = def.keys.map(k => Math.max(0, Math.min(STEP_MAX, Math.round(+k.step || 0))));
+  const want = steps.reduce((a, b) => a + b, 0) * STEP_PX, cap = stepCap(limbStats.walk);
+  const go = steps.map(s => s * STEP_PX * (want > cap ? cap / want : 1));
   const keys = def.keys.map((k, i) => {
     // 부품 한계: 무거울수록 큰 각도 변화에 프레임이 더 필요
     const prev = i ? def.keys[i - 1].p : IDLE;
     const dAng = Math.abs(k.p[lk][0] - prev[lk][0]) + Math.abs(k.p[lk][1] - prev[lk][1]) * 0.6 + Math.abs(k.p.lean - prev.lean);
-    const minT = Math.ceil(dAng * 2.2 * wt);
-    return { p: k.p, t: Math.max(k.t, minT, 2), hold: i === def.ai ? 2 : 0, minT };
+    const minT = Math.max(Math.ceil(dAng * 2.2 * wt), Math.ceil(go[i] / STEP_VMAX));
+    const o = { p: k.p, t: Math.max(k.t, minT, 2), hold: i === def.ai ? 2 : 0, minT };
+    if (steps[i]) o.step = steps[i];
+    return o;
   });
   const ai = Math.min(def.ai, keys.length - 1);
   const pts = [IDLE, ...keys.map(k => k.p)].map(p => fk(p, 0, 0, 1, 1)[end]);
@@ -169,7 +187,8 @@ export function balance(def, limbStats = { wt: 1, pow: 0, spd: 0 }) {
   if (startupF <= 9 && swing >= 40) dmg += 1.5;
   dmg = Math.max(3, Math.min(16, dmg)) * (1 + Math.max(0, wt - 1) * 0.25);
   const after = keys.slice(ai + 1).reduce((s, k) => s + k.t, 0);
-  const rec = Math.round(6 + dmg * 0.9 + Math.max(0, reach - 50) * 0.08) + Math.max(0, 4 - after);
+  const moved = go.reduce((a, b) => a + b, 0);
+  const rec = Math.round(6 + dmg * 0.9 + Math.max(0, reach - 50) * 0.08 + moved * STEP_REC) + Math.max(0, 4 - after);
   const endY = pts[ai + 1][1];
   const lvl = endY > -30 ? 'low' : 'mid';
   const mv = {
@@ -177,7 +196,17 @@ export function balance(def, limbStats = { wt: 1, pow: 0, spd: 0 }) {
     dmg: +dmg.toFixed(1), hs: Math.round(12 + dmg * 0.75), bs: Math.round(8 + dmg * 0.45), kb: Math.round(4 + dmg * 0.7), lvl,
     cancel: dmg < 8 || startupF <= 7, r: def.limb[0] === 'l' ? 18 : 16, kd: dmg >= 13,
   };
+  // 나가는 길: 그 자세로 옮겨 가는 프레임 동안 일정한 빠르기. 싸움은 부위 빠르기(spd)로 늘린 타임라인을 쓰니 같은 spd 로 자름
+  if (moved > 0) {
+    const sp = limbStats.spd || 1, tls = timeline(mv, sp);
+    mv.vx = tls.seg.map((sg, i) => go[i] > 0 ? [sg.from + 1, sg.to + 1, go[i] / (sg.to - sg.from)] : null).filter(Boolean);
+    // 구간 뒤 미끄러짐(0.7배씩)까지 합쳐 딱 moved 만큼 가게 빠르기를 줄임
+    const k = moved / travelAt(mv, tls.total);
+    mv.vx = mv.vx.map(([a, b, v]) => [a, b, +(v * k).toFixed(3)]);
+  }
   const tl = timeline(mv);
-  mv.info = { startup: tl.startup, active: tl.aEnd - tl.aStart, recovery: tl.total - tl.aEnd, dmg: mv.dmg, adv: mv.hs - (tl.total - tl.aEnd), reach: Math.round(reach), lvl, clamped: keys.some((k, i) => k.t > def.keys[i].t) };
+  const tlS = timeline(mv, limbStats.spd || 1);
+  mv.info = { startup: tl.startup, active: tl.aEnd - tl.aStart, recovery: tl.total - tl.aEnd, dmg: mv.dmg, adv: mv.hs - (tl.total - tl.aEnd), reach: Math.round(reach), lvl, clamped: keys.some((k, i) => k.t > def.keys[i].t),
+    travel: Math.round(travelAt(mv, tlS.total)), travelHit: Math.round(travelAt(mv, tlS.aStart)), want: Math.round(want), cap, capped: want > cap };
   return mv;
 }

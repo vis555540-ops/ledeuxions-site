@@ -1,7 +1,7 @@
 // 기술 공방 v2: 관절을 잡아 자세(키프레임)를 만들고 → 시간·맞는 순간 → 값 자동 계산 → 키에 넣기.
 // 관절은 붙인 고철 무게 때문에 움직일 수 있는 범위가 줄어듦 (부채꼴: 초록=가능, 빨강=무게로 막힘)
 import { fk, IDLE, CROUCH, JUMP, P, drawRobot } from './rig.js';
-import { balance, timeline, poseAt, NORMALS } from './moves.js';
+import { balance, timeline, poseAt, travelAt, NORMALS, STEP_MAX } from './moves.js';
 import { calcStats } from './fight.js';
 import { BASE_LIM, clampPose } from './scrap.js';
 import { sfx } from './audio.js';
@@ -61,13 +61,14 @@ export function openEditor(root, o) {
       <button class="esave big">💾 ${T('기술 저장', 'Save move')}</button>
       <div class="emine"></div>
       <p class="ehelp">${T('동그라미(팔꿈치·주먹·무릎·발·머리)를 끌어 자세를 잡아요. 관절 옆 부채꼴: 초록=움직일 수 있음, 빨강=붙인 고철이 무거워 막힘. 크게 휘두를수록 세지만 느려요.', 'Drag the circles to pose. Fans: green = reachable, red = blocked by attached scrap weight. Bigger swings hit harder but slower.')}</p>
+      <p class="ehelp">${T('👣 앞으로: 자세마다 0~3칸. 그 자세로 가면서 앞으로 나가요(원·투·쓰리마다 한 걸음씩). 다리 걷는 힘만큼만 나가고, 많이 나갈수록 그 자세가 느려지고 빈틈이 커져요.', '👣 Step: 0–3 per pose. The robot steps forward while moving into that pose (one step per punch for a 1-2-3). Total distance is capped by your legs\' walk speed; more steps = slower pose and more recovery.')}</p>
     </div>
   </div>`;
   const $ = s => root.querySelector(s);
   const cv = $('.ecv'), c = cv.getContext('2d'); const dp = DP(); cv.width = CW * dp; cv.height = CH * dp; c.setTransform(dp, 0, 0, dp, 0, 0); c.imageSmoothingQuality = 'high';
   const st = () => calcStats(o.parts(), o.attach ? o.attach() : []);
   const lim = () => st().limits;
-  const limbStats = () => { const s = st()[def.limb]; return { wt: s.wt, pow: s.rawPow }; };
+  const limbStats = () => { const S0 = st(), s = S0[def.limb]; return { wt: s.wt, pow: s.rawPow, spd: s.spd, walk: S0.walk }; };
   const mv = () => balance(def, limbStats());
   const push = () => { hist.push(clone(def)); if (hist.length > 40) hist.shift(); };
   const handles = p => { const j = fk(p, OX, OY, 1, S); return [['head', j.head], ['eF', j.eF], ['hF', j.hF], ['eB', j.eB], ['hB', j.hB], ['kF', j.kF], ['fF', j.fF], ['kB', j.kB], ['fB', j.fB]].map(([k, pt]) => ({ k, pt, j })); };
@@ -99,6 +100,7 @@ export function openEditor(root, o) {
       <div class="ekey ${i === sel ? 'sel' : ''} ${i === def.ai ? 'hit' : ''}" data-i="${i}">
         <b>${i + 1}</b><canvas width="70" height="70"></canvas>
         <label>${T('시간', 'Time')} <input type="range" min="2" max="20" value="${k.t}" data-t="${i}"><span>${k.t}f</span></label>
+        <label class="steplab" title="${T('이 자세로 가면서 앞으로 나가기', 'Step forward while moving into this pose')}">👣 ${T('앞으로', 'Step')} <select data-s="${i}">${[...Array(STEP_MAX + 1)].map((_, n) => `<option value="${n}" ${(k.step || 0) === n ? 'selected' : ''}>${n ? n + T('칸', '') : '—'}</option>`).join('')}</select></label>
         <label class="hitlab"><input type="radio" name="ai" ${i === def.ai ? 'checked' : ''} data-a="${i}"> ${T('맞는 순간', 'Hit')}</label>
       </div>`).join('');
     root.querySelectorAll('.ekey').forEach(el => {
@@ -110,6 +112,7 @@ export function openEditor(root, o) {
     });
     root.querySelectorAll('[data-t]').forEach(r => { r.onpointerdown = push; r.oninput = () => { def.keys[+r.dataset.t].t = +r.value; refresh(false); r.nextElementSibling.textContent = r.value + 'f'; }; });
     root.querySelectorAll('[data-a]').forEach(r => r.onchange = () => { push(); def.ai = +r.dataset.a; refresh(); });
+    root.querySelectorAll('[data-s]').forEach(r => { r.onpointerdown = e => e.stopPropagation(); r.onclick = e => e.stopPropagation(); r.onchange = () => { push(); const k = def.keys[+r.dataset.s], n = +r.value; if (n) k.step = n; else delete k.step; sfx.click(); refresh(false); }; });
   };
   const statUI = () => {
     const m = mv(), i = m.info, pw = st()[def.limb].pow, dmg = +(i.dmg * pw).toFixed(1);
@@ -122,6 +125,7 @@ export function openEditor(root, o) {
       <div class="sb"><span>${T('발동', 'Startup')}</span>${bar(i.startup, 30, '#7cf')}<em>${i.startup}f</em></div>
       <div class="sb"><span>${T('빈틈', 'Recovery')}</span>${bar(i.recovery, 40, '#ff6b6b')}<em>${i.recovery}f</em></div>
       <div class="sb"><span>${T('사거리', 'Reach')}</span>${bar(i.reach, 120, '#3ce07a')}<em>${i.reach}</em></div>
+      ${i.want ? `<div class="sb"><span>${T('앞으로', 'Step')}</span>${bar(i.travel, 120, '#c77dff')}<em>${i.travel}</em></div><div class="ev small">👣 ${T(`나가는 거리 ${i.travel} (다리 힘 최대 ${i.cap})`, `Moves ${i.travel} (leg limit ${i.cap})`)}${i.capped ? ' · <span class="warn">' + T('다리가 못 따라가서 줄었어요', 'Legs cap the distance') + '</span>' : ''} · ${T('빈틈 늘어남', 'more recovery')}</div>` : ''}
       <div class="ev small">${T('높이', 'Height')}: ${i.lvl === 'low' ? T('아래(앉아 막아야 함)', 'Low') : T('중단', 'Mid')} · ${T('맞히면', 'On hit')} ${i.adv >= 0 ? '+' : ''}${i.adv}f · ${m.cancel ? T('필살 캔슬 가능', 'Special-cancelable') : T('캔슬 불가', 'No cancel')}</div>`;
   };
   const mineUI = () => {
@@ -144,7 +148,7 @@ export function openEditor(root, o) {
   $('.eundo').onclick = undo;
   root.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => { push(); def.keys[sel].p = clampPose(clone(POSE_LIB[+b.dataset.lib][1]), lim()); sfx.servo(); refresh(); });
   $('.eplay').onclick = () => { playing = !playing; pf = 0; test = null; replay = null; sfx.click(); };
-  const startTest = (slow) => { playing = false; pf = 0; test = { f: 0, hit: false, x: OX + 100 * S * 0.55, slow: slow ? 0.3 : 1, fx: [] }; sfx.click(); };
+  const startTest = (slow) => { playing = false; pf = 0; test = { f: 0, hit: false, x: Math.min(CW - 50, OX + (55 + (mv().info.travelHit || 0) * 0.75) * S), slow: slow ? 0.3 : 1, fx: [] }; sfx.click(); };
   $('.etest').onclick = () => startTest(false);
   $('.ereplay').onclick = () => startTest(true);
   $('.esave').onclick = () => {
@@ -186,18 +190,20 @@ export function openEditor(root, o) {
     c.fillStyle = '#2a2f3a'; c.fillRect(0, OY, CW, CH - OY);
     c.strokeStyle = 'rgba(255,255,255,.05)'; for (let x = 0; x < CW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, OY); c.stroke(); }
     const parts = o.parts(), attach = o.attach ? o.attach() : [], m = mv(), L = lim();
-    let pose = def.keys[sel].p, atk = false;
+    let pose = def.keys[sel].p, atk = false, ox = 0;
     if (playing || test) {
       const tl = timeline(m, st()[def.limb].spd);
       const fr = test ? test.f : pf, f = Math.floor(fr) % tl.total;
       pose = clampPose(poseAt(m, tl, f, IDLE), L); atk = f >= tl.aStart && f < tl.aEnd;
+      ox = travelAt(m, f) * S;   // 앞으로 나가기: 싸움과 같은 규칙으로 굴린 거리
+      if (ox) { c.fillStyle = 'rgba(199,125,255,.55)'; c.fillRect(OX - 2, OY + 2, 4, 10); c.fillRect(OX, OY + 6, ox, 2); }
       if (test) {
         const dx = test.x;
         c.save(); c.translate(dx + (test.hit ? Math.min(14, (fr - test.hitF) * 2) : 0), OY); c.scale(S, S); c.rotate(test.hit ? Math.min(0.25, (fr - test.hitF) * 0.03) : 0);
         c.fillStyle = '#a0522d'; c.fillRect(-4, -20, 8, 20); c.fillStyle = test.hit ? '#ff9a8a' : '#d2b48c'; c.beginPath(); c.ellipse(0, -70, 22, 50, 0, 0, 7); c.fill(); c.strokeStyle = '#14161a'; c.lineWidth = 2; c.stroke();
         c.restore();
         if (atk && !test.hit) {
-          const j = fk(pose, OX, OY, 1, S), end = { aF: 'hF', aB: 'hB', lF: 'fF', lB: 'fB' }[def.limb], pt = j[end];
+          const j = fk(pose, OX + ox, OY, 1, S), end = { aF: 'hF', aB: 'hB', lF: 'fF', lB: 'fB' }[def.limb], pt = j[end];
           if (pt[0] + 16 * S > dx - 22 * S && pt[1] > OY - 120 * S && pt[1] < OY) {
             test.hit = true; test.hitF = fr; test.pt = pt; sfx.hit(m.dmg / 7);
             for (let i = 0; i < 24; i++) { const a = Math.random() * 7, v = 2 + Math.random() * 6; test.fx.push({ x: pt[0], y: pt[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, l: 26 }); }
@@ -223,7 +229,7 @@ export function openEditor(root, o) {
       const list = near ? near[1].flatMap(k => why[k] || []) : [];
       if (list.length) { const s = '🔒 ' + [...new Set(list.map(x => T(...x)))].join(' · ') + T(' 때문에 덜 움직여요', ' limits this joint'); c.font = '13px sans-serif'; const w = c.measureText(s).width + 16; c.fillStyle = 'rgba(232,74,60,.92)'; c.beginPath(); c.roundRect(Math.min(CW - w - 4, hoverPt[0] + 12), hoverPt[1] - 30, w, 22, 6); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(s, Math.min(CW - w - 4, hoverPt[0] + 12) + 8, hoverPt[1] - 15); }
     }
-    c.save(); c.translate(OX, OY); c.scale(S, S); c.translate(-OX, -OY);
+    c.save(); c.translate(OX + ox, OY); c.scale(S, S); c.translate(-OX, -OY);
     drawRobot(c, fk(pose, OX, OY, 1, 1), parts, { t: now, attackLimb: atk ? def.limb : null, shadowY: OY, attach });
     c.restore();
     if (!playing && !test) {
