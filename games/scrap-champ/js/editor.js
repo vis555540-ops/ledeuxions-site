@@ -38,7 +38,7 @@ const CA = a => Math.PI / 2 - a;
 
 export function openEditor(root, o) {
   const T = o.T, save = o.save;
-  let def = template(), sel = 1, drag = null, playing = false, pf = 0, test = null, editIdx = -1, clip = null, hist = [], replay = null;
+  let def = clone(template()), sel = 1, drag = null, playing = false, pf = 0, test = null, editIdx = -1, clip = null, hist = [], replay = null;
   root.innerHTML = `
   <div class="editor">
     <div class="ecol">
@@ -133,7 +133,7 @@ export function openEditor(root, o) {
     $('.emine').innerHTML = `<h4>${T('내 기술', 'My moves')} (${list.length}/${MAX_CUSTOM})</h4>` + (list.length ? list.map((d, i) => `<div class="mrow ${i === editIdx ? 'on' : ''}"><span><b>${d.name || T('이름 없음', 'Unnamed')}</b> — ${T(...(SLOTS_C[d.slot] || ['?', '?']))}</span><button data-e="${i}">${T('고치기', 'Edit')}</button><button data-x="${i}">✕</button></div>`).join('') : `<p class="dim">${T('아직 없어요', 'None yet')}</p>`) + `<button class="enew">＋ ${T('새 기술', 'New move')}</button>`;
     root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { editIdx = +b.dataset.e; def = clone(save.custom[editIdx]); sel = def.ai; hist = []; syncForm(); refresh(); mineUI(); });
     root.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { save.custom.splice(+b.dataset.x, 1); editIdx = -1; o.onSave(); mineUI(); });
-    $('.enew').onclick = () => { editIdx = -1; def = template(); sel = 1; hist = []; syncForm(); refresh(); mineUI(); };
+    $('.enew').onclick = () => { editIdx = -1; def = clone(template()); sel = 1; hist = []; syncForm(); refresh(); mineUI(); };
   };
   const syncForm = () => { $('.ename').value = def.name || ''; $('.elimb').value = def.limb; $('.eslot').value = def.slot; };
   const refresh = (full = true) => { if (full) keysUI(); statUI(); };
