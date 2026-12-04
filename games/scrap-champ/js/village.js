@@ -3,9 +3,10 @@
 import { drawRobotAt, P, IDLE } from './rig.js';
 import { sfx } from './audio.js';
 import { needMet, villageOfScene, villageById } from './world.js?v=20261202e';
+import { ART } from './art.js';
 
 const DIR = 'assets/village/';
-export const VER = '?v=20261202h'; // 그림 바꾸면 VER 도 올림(옛 그림 캐시 방지)
+export const VER = '?v=20261204b'; // 그림 바꾸면 VER 도 올림(옛 그림 캐시 방지)
 const IMG = {};
 let loaded = 0;
 const ok = i => i && i.complete && i.naturalWidth;
@@ -81,6 +82,12 @@ export const SCENES = {
     ],
     back: [['prop_drum', 330, 470, 66], ['prop_lamp', 622, 462, 220]],
     front: [['prop_scrap', 46, 540, 52]],
+    // 가로등 옆 세계 챔피언 전시(형 12/4): 무적 금 한 벌 + 받침대 + 명판. 아래 drawChamp 참고
+    //   x 가운데 · h 로봇 키(주인공 110) · ped 받침대 그림 [폭, 높이] · top 그림 위에서 로봇 발이 놓이는 줄(윗단 앞 모서리, 0~1)
+    //   bot 그림 위에서 받침대 밑바닥 줄(0~1, 그 줄이 groundY) · plaque 명판 [폭, 높이] (받침대 앞 땅에 세움, 아랫단 앞을 가림 — 왕관은 보임)
+    //   그림(이음 12/4, art_src/champ/): champ_pedestal 600x300 (윗 90줄은 빈칸) · champ_plaque 520x160 (빈 금테 판, 글자는 코드)
+    //   그림을 바꾸면 위 VER 올림. img 를 지우면 코드 자리 그림으로 돌아감
+    champ: { x: 680, h: 130, ped: [200, 100], top: 0.385, bot: 0.935, plaque: [150, 46], img: { ped: 'champ_pedestal', plaque: 'champ_plaque' } },
     exits: [
       { side: 'right', to: 'alley', label: ['링 골목', 'Ring alley'] },
       { side: 'left', travel: true, label: ['버스 정류장', 'Bus stop'], img: 'sign_bus', need: { beat: 'c4' }, lockMsg: BUS_LOCK },
@@ -262,8 +269,73 @@ function drawExit(c, e, T, locked) {
   c.fillStyle = g; c.fillRect(bx - w / 2, y - 30, w, 34);
   c.fillStyle = locked ? '#d8cfc4' : '#ffe9c4'; c.fillText(txt, bx, y - 7);
 }
+// ── 세계 챔피언 전시 (형 12/4 「현재 세계 챔피언 — 너도 이렇게 될 수 있다!」)
+// 무적 금 한 벌을 게임 로봇 그리기(rig)로 한 번 구워 두고 가만히 세워 둠. 주인공이 지나갈 때만 반짝 한 번.
+// 명판 이름: 세계 랭킹 1위가 있으면 그 3글자(setChampName), 없으면 「무적」. 걷기·가게 누르기는 안 막음(그림만).
+const CHAMP_PARTS = Object.fromEntries(Object.entries({ head: 'mujeok_head', core: 'mujeok_core', armF: 'mujeok_arm', armB: 'mujeok_arm', legs: 'mujeok_legs', batt: 'car_batt' }).map(([k, v]) => [k, { id: v, cond: 100 }]));
+const CHAMP_TXT = [['현재 세계 챔피언', 'Current World Champion'], ['너도 이렇게 될 수 있다!', 'You can become this too!'], ['무적', 'Invincible'], ['세계 1위', 'World #1']];
+let champName = '', champSpr = null;
+export function setChampName(n) { if (typeof n === 'string' && /^[A-Z0-9]{3}$/.test(n)) champName = n; }
+function champSprite(R, H) {
+  if (!ART.ready) return null; // 부품 그림이 다 와야 구움 (반쯤 온 채 굽지 않게)
+  const key = R + ':' + H; if (champSpr && champSpr.key === key) return champSpr;
+  const M = 420, m = document.createElement('canvas'); m.width = m.height = M; const mc = m.getContext('2d', { willReadFrequently: true });
+  drawRobotAt(mc, CHAMP_PARTS, 210, 320, 1, -1, IDLE, { t: 1000 });
+  const d = mc.getImageData(0, 0, M, M).data; let x0 = M, y0 = M, x1 = 0, y1 = 0;
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) if (d[(y * M + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return null;
+  const s = H / (y1 - y0 + 1), w = (x1 - x0 + 1) * s + 4, h = H + 4;
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(w * R); cv.height = Math.ceil(h * R);
+  const cc = cv.getContext('2d'); cc.setTransform(R, 0, 0, R, 0, 0); cc.imageSmoothingQuality = 'high';
+  drawRobotAt(cc, CHAMP_PARTS, 2 + (210 - x0) * s, 2 + (320 - y0) * s, s, -1, IDLE, { t: 1000 });
+  const fx = cv.cloneNode(); // 반짝일 때 쓰는 빈 판
+  return (champSpr = { key, cv, fx, w, h });
+}
+function drawChamp(c, ch, G, T, shine) {
+  const [pw, ph] = ch.ped, [lw, lh] = ch.plaque, y0 = G - ph * ch.bot, top = y0 + ph * ch.top, x = ch.x;
+  contactShadow(c, x, G - 2, pw * 0.56, 10);
+  const pi = ch.img && img(ch.img.ped);
+  if (ok(pi)) c.drawImage(pi, x - pw / 2, y0, pw, ph);
+  else { // 자리 그림: 녹슨 고철 받침대 (이음 그림 오기 전)
+    const g = c.createLinearGradient(0, top, 0, G); g.addColorStop(0, '#7a5236'); g.addColorStop(1, '#3d281a');
+    c.fillStyle = '#2a1a10'; c.fillRect(x - pw / 2 - 2, top - 2, pw + 4, G - top + 2);
+    c.fillStyle = g; c.fillRect(x - pw / 2, top, pw, G - top);
+    c.fillStyle = '#a0734c'; c.fillRect(x - pw / 2, top, pw, 5);
+    c.fillStyle = 'rgba(160,90,40,.45)'; for (const [a, b, r] of [[0.12, 0.55, 5], [0.86, 0.4, 4], [0.7, 0.85, 6], [0.25, 0.9, 3]]) { c.beginPath(); c.arc(x - pw / 2 + pw * a, top + (G - top) * b, r, 0, 7); c.fill(); }
+    c.fillStyle = '#c9a25a'; for (const a of [0.06, 0.94]) for (const b of [0.3, 0.8]) { c.beginPath(); c.arc(x - pw / 2 + pw * a, top + (G - top) * b, 2.2, 0, 7); c.fill(); }
+  }
+  const sp = champSprite(c.getTransform().a, ch.h);
+  if (sp) {
+    let src = sp.cv;
+    if (shine >= 0) { // 금빛 띠가 한 번 스쳐 지나감 (로봇 모양 안에서만)
+      const f = sp.fx.getContext('2d'), W = sp.fx.width, H = sp.fx.height, bx = -W * 0.4 + shine * W * 1.8;
+      f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, H); f.drawImage(sp.cv, 0, 0);
+      f.globalCompositeOperation = 'source-atop';
+      const g = f.createLinearGradient(bx - W * 0.25, 0, bx + W * 0.1, H); g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(0.5, 'rgba(255,250,220,.55)'); g.addColorStop(1, 'rgba(255,250,220,0)');
+      f.fillStyle = g; f.fillRect(0, 0, W, H); f.globalCompositeOperation = 'source-over'; src = sp.fx;
+    }
+    c.drawImage(src, x - sp.w / 2, top + 3 - sp.h, sp.w, sp.h);
+  }
+  // 명판: 받침대 앞 땅에 세움 (아랫단 앞을 가리고 윗단 왕관은 보이게)
+  const py = G - 10, li = ch.img && img(ch.img.plaque);
+  if (ok(li)) c.drawImage(li, x - lw / 2, py - lh / 2, lw, lh);
+  else {
+    c.fillStyle = '#7a5a1a'; c.fillRect(x - lw / 2 - 1, py - lh / 2 - 1, lw + 2, lh + 2);
+    c.fillStyle = '#e8bd45'; c.fillRect(x - lw / 2, py - lh / 2, lw, lh);
+    c.fillStyle = '#24170c'; c.fillRect(x - lw / 2 + 3, py - lh / 2 + 3, lw - 6, lh - 6);
+  }
+  // 두 줄: 「현재 세계 챔피언 · 세계 1위: ABC(또는 무적)」 / 「너도 이렇게 될 수 있다!」
+  const lines = [[`${T(...CHAMP_TXT[0])} · ${champName ? `${T(...CHAMP_TXT[3])}: ${champName}` : T(...CHAMP_TXT[2])}`, '#ffd23f', 'bold'], [T(...CHAMP_TXT[1]), '#fff1c9', '']];
+  c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+  lines.forEach(([t, col, wt], i) => {
+    let fs = 11; c.font = `${wt} ${fs}px "Gowun Dodum", sans-serif`; const mw = lw * 0.8, tw = c.measureText(t).width;
+    if (tw > mw) { fs *= mw / tw; c.font = `${wt} ${fs}px "Gowun Dodum", sans-serif`; }
+    c.fillStyle = col; c.fillText(t, x, py + (i - 0.5) * 13);
+  });
+  c.restore();
+}
 // 그림 이름 모으기 (미리 받기용)
-const sceneImgs = sc => [sc.bg, sc.tempBg?.from, ...sc.shops.map(s => s.img), ...sc.exits.map(e => e.img), ...sc.back.map(p => p[0]), ...sc.front.map(p => p[0])].filter(Boolean);
+const sceneImgs = sc => [sc.bg, ...(sc.champ && sc.champ.img ? Object.values(sc.champ.img) : []), sc.tempBg?.from, ...sc.shops.map(s => s.img), ...sc.exits.map(e => e.img), ...sc.back.map(p => p[0]), ...sc.front.map(p => p[0])].filter(Boolean);
 // 그 마을 장면 그림만 받기 (버스 지도를 열 때 갈 마을 것도 이걸로)
 export function preloadVillage(vid) { for (const sc of Object.values(SCENES)) if (villageOfScene(sc) === vid) sceneImgs(sc).forEach(img); }
 const DEFAULT_LOCK = ['아직 못 가요', 'Not yet'];
@@ -280,7 +352,7 @@ export class Village {
     this.msg = null; // 잠긴 길·건물에 부딪혔을 때 한 줄 { txt, x, y, until } — 가만히 떠 있다가 사라짐
     this.bot = { x: this.x - 70, f: 1, ph: 0 };
     // 캔버스 글자는 웹폰트 조각이 안 와 있으면 □ 로 나옴 → 이름표 글자 미리 받기
-    if (document.fonts) document.fonts.load('bold 19px "Gowun Dodum"', SHOPS.map(s => s.name.join('') + (s.neon || []).join('') + (s.lockMsg || []).join('') + '들어가기 Enter▼·그림 준비 중art coming').join('') + Object.values(SCENES).map(sc => sc.name.join('') + sc.exits.map(e => e.label.join('') + (e.lockMsg || []).join('')).join('')).join('') + '←→🚧준비 중Coming soon' + DEFAULT_LOCK.join('') + SOON.join('')).then(() => { this.bg = null; }).catch(() => { });
+    if (document.fonts) document.fonts.load('bold 19px "Gowun Dodum"', SHOPS.map(s => s.name.join('') + (s.neon || []).join('') + (s.lockMsg || []).join('') + '들어가기 Enter▼·그림 준비 중art coming').join('') + Object.values(SCENES).map(sc => sc.name.join('') + sc.exits.map(e => e.label.join('') + (e.lockMsg || []).join('')).join('')).join('') + '←→🚧준비 중Coming soon: ' + DEFAULT_LOCK.join('') + SOON.join('') + CHAMP_TXT.flat().join('')).then(() => { this.bg = null; }).catch(() => { });
   }
   get sc() { return SCENES[this.scene]; }
   get village() { return villageById(villageOfScene(this.sc)); }
@@ -352,6 +424,10 @@ export class Village {
     const tx = this.x - this.face * 70, bd = tx - this.bot.x;
     if (Math.abs(bd) > 1) this.bot.f = bd > 0 ? 1 : -1;
     this.bot.x += bd * 0.12; this.bot.ph = Math.abs(bd) > 2 ? this.bot.ph + 0.3 : 0;
+    // 챔피언 앞을 지나가는 순간 한 번 반짝 (가만히 서 있으면 다시 안 함)
+    const ch = this.sc.champ, nearC = !!ch && Math.abs(this.x - ch.x) < 40;
+    if (nearC && !this.champNear && dx) this.shineT = this.t;
+    this.champNear = nearC;
   }
   draw(c, T, parts, now) {
     // 움직이지 않는 배경·건물·뒤 소품은 한 장으로 구워 둠 (그림이 다 오면 다시 굽기)
@@ -393,6 +469,7 @@ export class Village {
     }
     // 로봇(뒤) → 주인공 → 앞 소품
     const bw = Math.sin(this.bot.ph), G = groundOf(sc);
+    if (sc.champ) { const k = this.t - (this.shineT ?? -999); drawChamp(c, sc.champ, G, T, k < 40 ? k / 40 : -1); }
     // 로봇은 주인공보다 한 발 뒤(위)에 서고, 둘 다 발밑에 부드러운 그늘 (발이 그늘에 닿아 있어야 땅에 선 걸로 보임)
     contactShadow(c, this.bot.x, G - 3, 30, 8, 0.9);
     drawRobotAt(c, parts, this.bot.x, G - 4, 0.5, this.bot.f, this.bot.ph ? P({ lF: [0.32 + bw * 0.4, -0.4], lB: [-0.3 - bw * 0.4, -0.2] }) : IDLE, { t: now, attach: this.save.attach });

@@ -19,7 +19,9 @@ const TRACKS = {
 
 export const hasBgm = k => !!TRACKS[k];
 let on = true;        // 배경음 켜짐 (save.music)
-let gVol = 1;         // 전체 배경음 볼륨 배수 (0~1)
+// 형 12/4 「배경음이 너무 커」: 곡 기본값 × 0.45 (옛 크기의 45%). 설정 칸(0~100, 기본 70) 이 gVol = 칸/70 으로 곱해짐 → 100 이면 옛 크기의 64%
+const MIX = 0.45;
+let gVol = 1;         // 설정 칸 / 70
 let curKey = null;    // 지금 트랙 키
 let curEl = null;     // 지금 오디오 엘리먼트
 const pool = {};      // 키 → HTMLAudioElement (지연 생성·캐시)
@@ -35,7 +37,7 @@ function el(key) {
   pool[key] = a;
   return a;
 }
-function target(key) { return on ? TRACKS[key].vol * gVol : 0; }
+function target(key) { return on ? Math.min(1, TRACKS[key].vol * MIX * gVol) : 0; }
 function safePlay(a) { if (!a) return; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
 
 // volume 트윈(크로스페이드). rAF 로 부드럽게, 끝나면 onDone.
@@ -77,9 +79,10 @@ export function setMusic(v) {
   else fade(curEl, 0, 300, () => curEl && curEl.pause());
 }
 export function musicOn() { return on; }
-export function setMusicVolume(v) {
-  gVol = Math.max(0, Math.min(1, v));
-  if (curEl && on) fade(curEl, target(curKey), 150);
+// 설정 칸(0~100). 끌어도 곡은 계속 나옴 — 바로 그 크기로
+export function setMusicVolume(v100) {
+  gVol = Math.max(0, Math.min(100, +v100 || 0)) / 70;
+  if (curEl && on) { if (curEl._raf) { cancelAnimationFrame(curEl._raf); curEl._raf = 0; } curEl.volume = target(curKey); }
 }
 export function currentBgm() { return curKey; } // 시험·디버그용
 

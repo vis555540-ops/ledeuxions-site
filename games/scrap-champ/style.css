@@ -391,3 +391,11 @@ body[data-mode="menu"] #testTag { left: auto; right: 4px; bottom: auto; top: 4px
 .thead .tcls button { font-size: 13px; padding: 3px 9px; }
 .thead .tcls button.on { outline: 2px solid var(--gold); }
 .tbp { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; font-size: 14px; }
+/* 소리 크기 칸 (설정 ⚙ · 메뉴): 이름 · 끌기 · 숫자 */
+.vols { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+#front .ts-set .vols { flex-basis: 100%; align-items: center; }
+label.vol { display: flex; align-items: center; gap: 10px; font-family: "Gowun Dodum", sans-serif; color: #f3e4c6; font-size: 15px; background: rgba(30,20,12,.55); border: 2px solid #1e130b; border-radius: 10px; padding: 4px 12px; min-width: 260px; box-sizing: border-box; }
+#front label.vol { font-size: max(12px, calc(1.9 * var(--u))); text-shadow: 0 1px 2px #000; }
+label.vol span { min-width: 5.2em; text-align: left; white-space: nowrap; }
+label.vol b { min-width: 2.2em; text-align: right; color: #ffd23f; }
+label.vol input[type=range] { flex: 1; min-width: 120px; height: 28px; accent-color: #ffb000; touch-action: none; cursor: pointer; }

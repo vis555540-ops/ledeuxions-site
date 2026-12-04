@@ -6,8 +6,8 @@ import { careerOver, careerCfg } from './ai.js';
 import { initBoard, openBoard, submitRun, boardLine, myBest } from './board.js';
 import { NORMALS, CMD_TXT, CMD_EASY } from './moves.js';
 import { FightView, preloadStages, preloadFx } from './fightview.js';
-import { initAudio, sfx, setSound, crowd } from './audio.js';
-import { playBgm, setMusic, musicOn, currentBgm, hasBgm } from './bgm.js';
+import { initAudio, sfx, setSound, setSoundVolume, VOL_DEFAULT, crowd } from './audio.js';
+import { playBgm, setMusic, setMusicVolume, musicOn, currentBgm, hasBgm } from './bgm.js';
 // 싸움 배경음 고르기: 동네 친구=선의의 경쟁자, 보스는 챔피언십(w5)만 최종곡, 3~4부는 센 곡.
 function fightBgmKey(spec, opp) {
   if (spec.kind === 'npc') return 'fight_rival';
@@ -21,7 +21,7 @@ import { openAttach } from './attachui.js';
 import { openForge } from './forge.js';
 import { SCRAP } from './scrap.js';
 import { Town } from './town.js';
-import { Village, SCENES, preloadVillage, VER as VART } from './village.js?v=20261202n';
+import { Village, SCENES, preloadVillage, setChampName, VER as VART } from './village.js?v=20261204a';
 import { VILLAGES, villageById, villageUnlocked, villageOfScene, villageOfTier, stockOf, pickCratePart, needMet } from './world.js?v=20261202e';
 import { loadArt, ART, oppFaceSrc, faceSrc, bossPortraitSrc, bossRobotSrc, badgeSrc } from './art.js';
 import { GFX, autoTick, setMode as setGfx, gfxLabel, saveGfx } from './gfx.js';
@@ -29,6 +29,7 @@ import { ghostCfg } from './ghost.js';
 import { TOWER_NAME, TOWER_NEED, CLASS_NAME, towerState, roundSecs, repairTime, newTally, tally, pushStat } from './tower.js';
 import { initTower } from './towerui.js';
 import { makeNet, pickApi } from './tower_net.js';
+import { initStat, hit } from './stat.js';
 
 const BASE_KEY = 'gocheol_champ_v1';
 // 시험용 「다 깬 상태」: ?allclear 또는 ?다깸 → 저장 칸을 따로 씀(진짜 저장은 안 건드림), 세계 랭킹에도 안 올림
@@ -62,6 +63,23 @@ const money = n => `₩${(n * 100).toLocaleString()}`; // 게임 돈 (단위: 10
 // 효과음·배경음: 저장이 없을 때(처음 화면)도 켜고 끄기가 남도록 따로 기억 → 새 게임이 이어받음
 const pref = k => { try { return localStorage.getItem(BASE_KEY + '_' + k) !== '0'; } catch (e) { return true; } };
 const setPref = (k, v) => { try { localStorage.setItem(BASE_KEY + '_' + k, v ? '1' : '0'); } catch (e) { } };
+// 소리 크기 칸 (형 12/4): 효과음 sfxVol · 배경음 musVol, 0~100 (10씩). 저장(save)과 기기 설정 둘 다에 둠 — 저장이 없을 때(처음 화면)도 기억
+const volOf = k => { const sv = save && save[k]; if (Number.isFinite(sv)) return sv; try { const v = parseInt(localStorage.getItem(BASE_KEY + '_' + k), 10); if (Number.isFinite(v)) return Math.max(0, Math.min(100, v)); } catch (e) { } return VOL_DEFAULT; };
+const applyVol = (k, v) => k === 'sfxVol' ? setSoundVolume(v) : setMusicVolume(v);
+function keepVol(k, v) {
+  try { localStorage.setItem(BASE_KEY + '_' + k, String(v)); } catch (e) { }
+  if (save) { save[k] = v; store(); } else { const s = load(); if (s) { s[k] = v; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } } }
+}
+const volRows = () => [['sfxVol', T('🔊 효과음', '🔊 SFX')], ['musVol', T('🎵 배경음', '🎵 Music')]].map(([k, n]) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="10" data-vol="${k}" value="${volOf(k)}" aria-label="${n}"><b>${volOf(k)}</b></label>`).join('');
+// 끄는 동안 바로 그 크기(곡은 계속 나옴), 놓으면 저장 + 효과음은 한 대 쳐서 들려줌
+function wireVol(root) {
+  root.querySelectorAll('input[data-vol]').forEach(inp => {
+    const k = inp.dataset.vol, out = inp.nextElementSibling;
+    inp.addEventListener('input', () => { const v = +inp.value; out.textContent = v; applyVol(k, v); });
+    inp.addEventListener('change', () => { const v = +inp.value; keepVol(k, v); if (k === 'sfxVol') { initAudio(); sfx.hit(1); } });
+    for (const ev of ['pointerdown', 'touchstart', 'keydown']) inp.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  });
+}
 function newSave() {
   const s = { v: 1, money: 100, scrap: 5, inv: [], eq: {}, beaten: {}, beatenStarter: {}, npc: {}, scav: true, crates: null, custom: [], uid: 1, sound: pref('sound'), music: pref('music'), botName: '', pos: null, wins: 0, losses: 0, attach: [], forged: [], scrapBag: { plate: 2, pipe: 2, tire: 1, weight: 1, shoulder: 0, tin: 3 }, bossDmg: 0, bossDmgBy: {}, cleanBoss: {}, gotReward: {}, titles: {} };
   for (const slot of SLOTS) { const it = { uid: s.uid++, id: STARTER[slot], cond: 100 }; s.inv.push(it); s.eq[slot] = it.uid; }
@@ -183,6 +201,7 @@ function title() {
           <button id="bGfx">🖥 ${gfxLabel(T)}</button>
           <button id="bSnd">${T('효과음', 'SFX')} ${onoff(snd)}</button>
           <button id="bMus">${T('배경음', 'Music')} ${onoff(mus)}</button>
+          <div class="vols">${volRows()}</div>
         </div>
       </div>
     </div>
@@ -202,10 +221,11 @@ function title() {
   setMusic(mus); playBgm('title');
   F$('#bBrd').onclick = () => openBoard();
   if (F$('#bLine')) F$('#bLine').onclick = () => openBoard();
-  F$('#bNew').onclick = () => { initAudio(); if (has && !confirm(T('저장된 게임을 지우고 새로 시작할까요?', 'Erase save and start over?'))) return; save = newSave(); store(); intro(); };
-  if (has) F$('#bCont').onclick = () => { initAudio(); save = load(); setSound(save.sound); goVillage(); };
+  F$('#bNew').onclick = () => { initAudio(); if (has && !confirm(T('저장된 게임을 지우고 새로 시작할까요?', 'Erase save and start over?'))) return; save = newSave(); store(); hit('start'); intro(); };
+  if (has) F$('#bCont').onclick = () => { initAudio(); save = load(); setSound(save.sound); setSoundVolume(volOf('sfxVol')); setMusicVolume(volOf('musVol')); hit('start'); goVillage(); };
   F$('#bGear').onclick = () => { gearOpen = !gearOpen; front.querySelector('.ts-gear').classList.toggle('open', gearOpen); F$('#bGear').setAttribute('aria-expanded', gearOpen); };
   F$('#bHow').onclick = () => howTo(title);
+  wireVol(front);
   F$('#bGfx').onclick = () => { const o = ['auto', 'high', 'med', 'low']; setGfx(o[(o.indexOf(GFX.mode) + 1) % 4]); applyRes(); title(); };
   F$('#bLang').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; localStorage.setItem(BASE_KEY + '_lang', lang); relabelTouch(touchRoot, T); title(); };
   F$('#bSnd').onclick = () => { const s = load(); const v = !(s?.sound ?? pref('sound')); setPref('sound', v); if (s) { s.sound = v; localStorage.setItem(KEY, JSON.stringify(s)); } setSound(v); title(); };
@@ -333,7 +353,7 @@ function menu() {
   setMode('menu');
   overlay(`<h2>${T('메뉴', 'Menu')}</h2><div class="col">
     <button id="m1">${T('계속', 'Resume')}</button><button id="m2">${T('조작법', 'Controls')}</button>
-    <button id="m3">${lang === 'ko' ? 'English' : '한국어'}</button><button id="m4">${T('효과음', 'SFX')}: ${save.sound ? 'ON' : 'OFF'}</button><button id="m10">${T('배경음', 'Music')}: ${save.music ? 'ON' : 'OFF'}</button>
+    <button id="m3">${lang === 'ko' ? 'English' : '한국어'}</button><button id="m4">${T('효과음', 'SFX')}: ${save.sound ? 'ON' : 'OFF'}</button><button id="m10">${T('배경음', 'Music')}: ${save.music ? 'ON' : 'OFF'}</button><div class="vols">${volRows()}</div>
     <button id="m7">🖥 ${T('그래픽', 'Graphics')}: ${gfxLabel(T)}</button><button id="m8">${T('30fps 고정', 'Lock 30fps')}: ${GFX.lock30 ? 'ON' : 'OFF'}</button><button id="m9">${T('번쩍임 줄이기', 'Reduce flashing')}: ${GFX.reduceFlash ? 'ON' : 'OFF'}</button>
     <button id="m5">${T('기록', 'Records')}</button><button id="m6">${T('처음 화면', 'Title screen')}</button></div>`);
   $('#m1').onclick = () => { setMode('town'); hud(); };
@@ -342,6 +362,7 @@ function menu() {
   $('#m4').onclick = () => { save.sound = !save.sound; setPref('sound', save.sound); setSound(save.sound); store(); menu(); };
   $('#m10').onclick = () => { save.music = !save.music; setPref('music', save.music); setMusic(save.music); store(); menu(); };
   $('#m5').onclick = () => records();
+  wireVol(ui);
   $('#m7').onclick = () => { const o = ['auto', 'high', 'med', 'low']; setGfx(o[(o.indexOf(GFX.mode) + 1) % 4]); applyRes(); menu(); };
   $('#m8').onclick = () => { GFX.lock30 = !GFX.lock30; saveGfx(); menu(); };
   $('#m9').onclick = () => { GFX.reduceFlash = !GFX.reduceFlash; saveGfx(); menu(); };
@@ -592,7 +613,7 @@ function startFight(spec, opp, oppParts) {
   const starter = isStarterBuild();
   F = new Fight({ parts: JSON.parse(JSON.stringify(eqParts())), custom: save.custom, attach: save.attach }, { parts: JSON.parse(JSON.stringify(oppParts)), paint: opp.paint, ...(spec.kind === 'career' ? careerCfg(opp) : {}) }, { seed, rounds: spec.kind === 'npc' ? 1 : 3 });
   view = new FightView(ctx, spec.kind === 'npc' ? 'clean' : (STAGE_BY_BG[tierOf(opp.tier)?.bg] || 'main'), RES);
-  save.fights = (save.fights || 0) + 1;
+  save.fights = (save.fights || 0) + 1; hit('fight');
   const over = spec.kind === 'career' ? careerOver(opp) : {};
   fightCtx = { spec, opp, ai: makeAI(opp.style, seed + 1, over), acc: 0, last: performance.now(), paused: false, corner: false, ended: false, starter, tl: newTally(), evN: 0, names: [botName(), T(...opp.robot)], dmg: 0, prevOpp: null, hint: save.fights <= 4 ? easyHint(F.f[0]) : '', tut: spec.kind === 'career' && spec.idx === 0 && !save.beaten.c1 ? { i: 0, t: 0, ok: 0 } : null };
 }
@@ -603,7 +624,7 @@ function startTowerFight(run, fl) {
   const seed = (Date.now() & 0xffffff) | 1;
   F = new Fight({ parts: JSON.parse(JSON.stringify(run.parts)), custom: save.custom, attach: save.attach }, ghostCfg(fl.build, { paint: fl.paint, names: fl.moveNames, owner: fl.name }), { seed, rounds: fl.keeper ? 3 : 1, roundFrames: roundSecs(fl.f) * 60 });
   view = new FightView(ctx, 'tower', RES);
-  save.fights = (save.fights || 0) + 1;
+  save.fights = (save.fights || 0) + 1; hit('fight'); if (run.i === 0) hit('tower');
   fightCtx = { spec: { kind: 'tower', run, fl }, opp: fl, ai: makeAI(fl.style, seed + 1, { ...biasOver(fl.style, fl.bias), ...floorOver(fl.style, fl.f, fl.keeper) }), acc: 0, last: performance.now(), paused: false, corner: false, ended: false, starter: false, tl: newTally(), evN: 0, names: [botName(), T(...fl.robot)], dmg: 0, prevOpp: null, hint: '', tut: null };
 }
 const tower = initTower({
@@ -652,6 +673,7 @@ function corner() {
 function result() {
   const fc = fightCtx; fc.ended = true; syncParts(); playBgm('results');
   pushStat(towerState(save), fc.tl);
+  if (F.winner === 0) hit('win');
   if (fc.spec.kind === 'tower') return tower.result(F.winner === 0);
   const win = F.winner === 0, spec = fc.spec, opp = fc.opp;
   let prize = 0, line, rewardLine = '', titleLine = '', first = false;
@@ -681,6 +703,7 @@ function result() {
   save.money += prize; save.scav = true; save.crates = null; store();
   const boss = spec.kind === 'career' && CAREER[spec.idx].boss;
   const champ = win && boss && first;
+  if (champ) hit('boss');
   const worldChamp = champ && CAREER[spec.idx].tier === 't4';
   const scrapChamp = win && fc.starter && !wasScrapChamp && BOSSES.every(b => save.beatenStarter[b.id]);
   const dmg = SLOTS.map(s => [s, item(save.eq[s])]).filter(([, it]) => it.cond < 100);
@@ -824,6 +847,11 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 initBoard({ getLang: () => lang });
+setSoundVolume(volOf('sfxVol')); setMusicVolume(volOf('musVol'));
+// 판 수 세기: ?allclear·?testwin·자동 시험 브라우저·집(localhost)에서는 안 보냄 (js/stat.js)
+initStat({ test: ALLCLEAR || QS.has('testwin') });
+// 마을 거리 챔피언 명판: 세계 랭킹 1위 이름 (못 닿으면 그냥 「무적」). 시험 브라우저·?allclear 는 진짜 서버에 안 감
+if (!navigator.webdriver && !ALLCLEAR) fetch('https://scores.ledeuxions.com/scrapchamp/top?limit=1', { credentials: 'omit' }).then(r => r.ok ? r.json() : null).then(j => setChampName(j && j[0] && j[0].n)).catch(() => { });
 if (ALLCLEAR) {
   // 시험용 다 깬 상태: 열 때마다 새로 만듦(따로 칸) → 바로 마을
   save = allClearSave(); store(); setSound(save.sound); setMusic(save.music);
