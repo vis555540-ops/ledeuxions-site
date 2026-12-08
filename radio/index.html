@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Radio — free live radio from around the world</title>
+<meta name="description" content="Browse and listen to free, legal live radio streams from around the world by country and genre - News, Pop, Rock, Jazz, Classical, Lo-fi, K-Pop and more. Streams come from the open Radio Browser community directory. No sign-up, no apps.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="World Radio — free live radio from around the world">
+<meta property="og:description" content="Listen to free live radio streams worldwide, browse by country and genre. Powered by the open Radio Browser directory.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%93%BB</text></svg>">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <h1 class="logo">📻 World Radio</h1>
+    <div class="header-right">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="lang-en" class="lang-btn is-active" aria-pressed="true">EN</button>
+        <button id="lang-ko" class="lang-btn" aria-pressed="false">&#54620;</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h2 id="tagline">Free live radio from around the world</h2>
+    <p id="intro-text">Browse and listen to free, legal live radio streams worldwide — by country and genre. Pick a station and it plays right here. No sign-up, no apps.</p>
+  </section>
+
+  <!-- Controls -->
+  <section class="controls">
+    <label class="search-wrap">
+      <span class="visually-hidden" id="search-label">Search stations</span>
+      <input type="search" id="search" autocomplete="off" aria-labelledby="search-label" placeholder="Search by station name, tag or country...">
+    </label>
+    <label class="country-wrap">
+      <span class="visually-hidden" id="country-label">Filter by country</span>
+      <select id="country-select" aria-labelledby="country-label"></select>
+    </label>
+  </section>
+
+  <section class="genre-filters-wrap">
+    <div id="genre-filters" class="genre-filters" role="group" aria-label="Filter by genre"></div>
+  </section>
+
+  <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+  <div id="results-empty" class="results-empty" hidden></div>
+  <div id="station-section">
+    <h3 id="section-heading" class="section-heading"></h3>
+    <div id="station-grid" class="card-grid"></div>
+  </div>
+
+  <section class="disclaimer" id="disclaimer"></section>
+</main>
+
+<!-- Now Playing bar (sticky bottom) -->
+<div id="player-bar" class="player-bar" hidden aria-live="polite">
+  <div class="wrap player-inner">
+    <button id="play-toggle" class="play-toggle" aria-label="Play or pause">▶</button>
+    <div class="player-meta-box">
+      <div class="player-line1">
+        <span id="player-flag" class="player-flag"></span>
+        <span id="player-name" class="player-name"></span>
+        <span class="live-tag" aria-hidden="true">&#9679; LIVE</span>
+      </div>
+      <div id="player-sub" class="player-sub"></div>
+    </div>
+    <div class="player-vol">
+      <span class="vol-icon" aria-hidden="true">🔊</span>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume">
+    </div>
+    <button id="player-close" class="close-btn" aria-label="Stop and close player">&#10005;</button>
+  </div>
+  <p id="player-note" class="player-note"></p>
+  <audio id="audio"></audio>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p id="footer-text"></p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
