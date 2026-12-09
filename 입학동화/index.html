@@ -138,40 +138,67 @@
     text-align: center;
     line-height: 1.6;
   }
+  .lang-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .lang-opt {
+    border: 2px solid #F0DCC0;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: #8A7660;
+    cursor: pointer;
+    background: #FFFBF4;
+    user-select: none;
+  }
+  .lang-opt.selected {
+    border-color: #E8824A;
+    background: #FFF1E3;
+    color: #E8824A;
+    font-weight: 700;
+  }
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>우리 아이 입학 적응 동화</h1>
-  <p class="lead">아이 이름과 걱정거리를 고르면<br>맞춤 동화 PDF가 바로 만들어져요.</p>
-
-  <label for="childName">아이 이름</label>
-  <input type="text" id="childName" placeholder="예: 서연" maxlength="10">
-
-  <label>성별</label>
-  <div class="gender-grid" id="genderGrid">
-    <div class="gender-opt selected" data-gender="none">선택 안함</div>
-    <div class="gender-opt" data-gender="girl">여자아이</div>
-    <div class="gender-opt" data-gender="boy">남자아이</div>
+  <div class="lang-toggle" id="langToggle">
+    <div class="lang-opt selected" data-lang="ko">한국어</div>
+    <div class="lang-opt" data-lang="en">English</div>
   </div>
 
-  <label>어떤 게 걱정되나요?</label>
+  <h1 id="pageTitle">우리 아이 입학 적응 동화</h1>
+  <p class="lead" id="leadText">아이 이름과 걱정거리를 고르면<br>맞춤 동화 PDF가 바로 만들어져요.</p>
+
+  <label id="nameLabel" for="childName">아이 이름</label>
+  <input type="text" id="childName" placeholder="예: 서연" maxlength="10">
+
+  <label id="genderLabel">성별</label>
+  <div class="gender-grid" id="genderGrid">
+    <div class="gender-opt selected" data-gender="none"><span class="label-text">선택 안함</span></div>
+    <div class="gender-opt" data-gender="girl"><span class="label-text">여자아이</span></div>
+    <div class="gender-opt" data-gender="boy"><span class="label-text">남자아이</span></div>
+  </div>
+
+  <label id="worryLabel">어떤 게 걱정되나요?</label>
   <div class="worry-grid" id="worryGrid">
     <div class="worry-opt selected" data-worry="toilet">
-      <span class="emoji">🚻</span>화장실
+      <span class="emoji">🚻</span><span class="label-text">화장실</span>
     </div>
     <div class="worry-opt" data-worry="lunch">
-      <span class="emoji">🍚</span>급식
+      <span class="emoji">🍚</span><span class="label-text">급식</span>
     </div>
     <div class="worry-opt" data-worry="friend">
-      <span class="emoji">🧑‍🤝‍🧑</span>친구
+      <span class="emoji">🧑‍🤝‍🧑</span><span class="label-text">친구</span>
     </div>
   </div>
 
   <button id="makeBtn">동화 만들기 📖</button>
   <div id="status"></div>
 
-  <p class="note">사진은 받지 않아요. 아이 이름만 넣으면<br>그림과 글이 있는 동화책 PDF가 완성돼요.</p>
+  <p class="note" id="noteText">사진은 받지 않아요. 아이 이름만 넣으면<br>그림과 글이 있는 동화책 PDF가 완성돼요.</p>
 </div>
 
 <script src="stories.js"></script>

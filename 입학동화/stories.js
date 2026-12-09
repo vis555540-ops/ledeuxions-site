@@ -100,3 +100,106 @@ const STORIES = {
     ]
   }
 };
+
+// English edition. Not a translation of STORIES — written fresh for an
+// English-speaking audience, same structure/pages/images so the artwork maps 1:1.
+// {name} is the placeholder swapped for the child's name (see fillName in app.js).
+const STORIES_EN = {
+  toilet: {
+    key: "toilet",
+    title: "{name}'s School Bathroom Story",
+    subtitle: "The school bathroom? No big deal!",
+    accent: "#8FB8DE",
+    accentSoft: "#EAF3FC",
+    images: ["images/toilet_1.png", "images/toilet_2.png", "images/toilet_3.png", "images/toilet_4.png", "images/toilet_5.png", "images/toilet_6.png"],
+    imagesByGender: {
+      girl: ["images/toilet_girl_1.png", "images/toilet_girl_2.png", "images/toilet_girl_3.png", "images/toilet_girl_4.png", "images/toilet_girl_5.png", "images/toilet_girl_6.png"]
+    },
+    pages: [
+      { type: "cover" },
+      { type: "story", img: 0,
+        text: "Tomorrow is {name}'s first day of elementary school. {name} is so excited — but there's one little worry. What does the school bathroom even look like? Is it okay to go during recess?" },
+      { type: "story", img: 1,
+        text: "{name} has only ever used the bathroom at home. Going somewhere new, with other kids around, feels a little embarrassing — and what if {name} can't hold it in time? A small cloud of worry starts to form." },
+      { type: "story", img: 4,
+        text: "At recess, {name} bravely walked all the way to the bathroom door... and then stopped. {name} turned around and went back to class without going in. That's okay, though — there's always next time." },
+      { type: "story", img: 2,
+        text: "Then the teacher smiled and said, \"You can raise your hand and ask, or just quietly go on your own. It's a good idea to try going once every recess.\" The worry cloud in {name}'s mind got a little smaller." },
+      { type: "story", img: 3,
+        text: "At the next recess, {name} raised a hand and went to the bathroom again. It wasn't scary at all! {name} washed up and walked back to class feeling proud." },
+      { type: "story", img: 5,
+        text: "Now {name} knows the secret: never hold it in, just ask. Back in the classroom, friends and the teacher gave {name} a big smile. Great job, {name}!" },
+      { type: "tips", title: "Here's what helps!",
+        tips: [
+          "Try going to the bathroom once every recess",
+          "If you need to go, just ask your teacher — don't hold it in",
+          "It's okay if it doesn't work the first time, you can try again",
+          "Always wash your hands after"
+        ] }
+    ]
+  },
+
+  lunch: {
+    key: "lunch",
+    title: "{name}'s School Lunch Story",
+    subtitle: "Lunchtime is the best time!",
+    accent: "#E8A24A",
+    accentSoft: "#FDF1E0",
+    images: ["images/lunch_1.png", "images/lunch_2.png", "images/lunch_3.png", "images/lunch_4.png", "images/lunch_5.png", "images/lunch_6.png"],
+    pages: [
+      { type: "cover" },
+      { type: "story", img: 0,
+        text: "Tomorrow {name} gets to try school lunch for the very first time. What will be on the tray? Will {name} be able to finish it all? A tiny bit of worry creeps in." },
+      { type: "story", img: 1,
+        text: "The lunch tray might have foods {name} has never seen before — maybe even a vegetable {name} doesn't love. \"What if I can't finish it?\" {name} wondered." },
+      { type: "story", img: 2,
+        text: "The lunch helper smiled and said, \"You can take just as much as you can eat. Try a little bit, and if you want more, you can always ask for seconds.\" {name} felt a little better already." },
+      { type: "story", img: 4,
+        text: "On the first day, {name} took a small amount and ate just a little. Not everything got finished, but that's alright. \"I'll try again tomorrow,\" {name} thought bravely." },
+      { type: "story", img: 3,
+        text: "The next day, {name} took a small portion and tried one bite. Wait... it's actually pretty good! The other kids nearby were enjoying their lunch too." },
+      { type: "story", img: 5,
+        text: "{name} finished the whole tray, nice and clean! A friend gave {name} a high five and cheered, \"{name}, you did it!\" Tomorrow's lunch is already something to look forward to." },
+      { type: "tips", title: "Here's what helps!",
+        tips: [
+          "It's fine to take only as much as you can eat",
+          "Try one small bite before deciding",
+          "Don't worry if you can't finish it all — there's always tomorrow",
+          "If it's tasty, it's okay to ask for more"
+        ] }
+    ]
+  },
+
+  friend: {
+    key: "friend",
+    title: "{name}'s New Friends Story",
+    subtitle: "Come play with me!",
+    accent: "#8FC9A0",
+    accentSoft: "#EBF7EE",
+    images: ["images/friend_1.png", "images/friend_2.png", "images/friend_3.png", "images/friend_4.png", "images/friend_5.png", "images/friend_6.png"],
+    pages: [
+      { type: "cover" },
+      { type: "story", img: 0,
+        text: "{name} wonders what it will be like to make new friends at school. Who will sit nearby? Will there be someone to play with?" },
+      { type: "story", img: 1,
+        text: "At recess, kids were already laughing and playing together on the playground. {name} stood off to the side, just watching." },
+      { type: "story", img: 4,
+        text: "{name} took a brave step closer to the group... but the words got stuck and wouldn't come out. {name} stepped back. That's okay — there's always another chance to try." },
+      { type: "story", img: 2,
+        text: "The teacher came over gently and said, \"Why not ask if you can play too? A smile and asking their name is a great way to start.\" {name} took a deep breath and found some courage." },
+      { type: "story", img: 2,
+        text: "{name} walked up and asked, \"Can I play too?\" The other kids smiled and said, \"Sure, come join us!\"" },
+      { type: "story", img: 3,
+        text: "{name} held hands with new friends and laughed along with them. Now the walk to school feels a little more exciting — because {name} isn't alone anymore." },
+      { type: "story", img: 5,
+        text: "The next day, and the day after that, {name} kept playing and laughing with friends. It felt hard at first, but one little bit of courage brought so many new friends!" },
+      { type: "tips", title: "Here's what helps!",
+        tips: [
+          "Smile first and ask their name",
+          "Try saying, \"Can I play too?\"",
+          "It's okay if you're not ready — you can try again later",
+          "Even just one good friend is more than enough"
+        ] }
+    ]
+  }
+};
