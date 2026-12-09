@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 아이 입학 적응 동화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Gowun Dodum', sans-serif;
+    background: linear-gradient(180deg, #FFF8EC 0%, #FDEFD9 100%);
+    color: #4A3B2A;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: #FFFFFF;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(180, 140, 90, 0.18);
+    padding: 36px 28px 32px;
+  }
+  h1 {
+    font-family: 'Jua', sans-serif;
+    font-size: 28px;
+    text-align: center;
+    color: #E8824A;
+    margin: 0 0 6px;
+  }
+  .lead {
+    text-align: center;
+    color: #8A7660;
+    font-size: 15px;
+    margin: 0 0 28px;
+    line-height: 1.6;
+  }
+  label {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 18px 0 8px;
+    color: #5C4A36;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 13px 14px;
+    font-size: 16px;
+    font-family: 'Gowun Dodum', sans-serif;
+    border: 2px solid #F0DCC0;
+    border-radius: 14px;
+    background: #FFFBF4;
+    color: #4A3B2A;
+    outline: none;
+  }
+  input[type="text"]:focus, select:focus { border-color: #E8824A; }
+  .gender-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .gender-opt {
+    border: 2px solid #F0DCC0;
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    background: #FFFBF4;
+    font-size: 14px;
+    color: #6B5842;
+    user-select: none;
+  }
+  .gender-opt.selected {
+    border-color: #E8824A;
+    background: #FFF1E3;
+    color: #E8824A;
+    font-weight: 700;
+  }
+  .worry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .worry-opt {
+    border: 2px solid #F0DCC0;
+    border-radius: 14px;
+    padding: 14px 6px 10px;
+    text-align: center;
+    cursor: pointer;
+    background: #FFFBF4;
+    font-size: 13px;
+    color: #6B5842;
+    user-select: none;
+  }
+  .worry-opt .emoji { font-size: 26px; display: block; margin-bottom: 4px; }
+  .worry-opt.selected {
+    border-color: #E8824A;
+    background: #FFF1E3;
+    color: #E8824A;
+    font-weight: 700;
+  }
+  button#makeBtn {
+    width: 100%;
+    margin-top: 26px;
+    padding: 16px;
+    font-size: 17px;
+    font-family: 'Jua', sans-serif;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: #E8824A;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.2s;
+  }
+  button#makeBtn:active { transform: scale(0.98); }
+  button#makeBtn:disabled { opacity: 0.6; cursor: wait; }
+  #status {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 14px;
+    color: #8A7660;
+    min-height: 20px;
+  }
+  .note {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: #AE9B82;
+    text-align: center;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>우리 아이 입학 적응 동화</h1>
+  <p class="lead">아이 이름과 걱정거리를 고르면<br>맞춤 동화 PDF가 바로 만들어져요.</p>
+
+  <label for="childName">아이 이름</label>
+  <input type="text" id="childName" placeholder="예: 서연" maxlength="10">
+
+  <label>성별</label>
+  <div class="gender-grid" id="genderGrid">
+    <div class="gender-opt selected" data-gender="none">선택 안함</div>
+    <div class="gender-opt" data-gender="girl">여자아이</div>
+    <div class="gender-opt" data-gender="boy">남자아이</div>
+  </div>
+
+  <label>어떤 게 걱정되나요?</label>
+  <div class="worry-grid" id="worryGrid">
+    <div class="worry-opt selected" data-worry="toilet">
+      <span class="emoji">🚻</span>화장실
+    </div>
+    <div class="worry-opt" data-worry="lunch">
+      <span class="emoji">🍚</span>급식
+    </div>
+    <div class="worry-opt" data-worry="friend">
+      <span class="emoji">🧑‍🤝‍🧑</span>친구
+    </div>
+  </div>
+
+  <button id="makeBtn">동화 만들기 📖</button>
+  <div id="status"></div>
+
+  <p class="note">사진은 받지 않아요. 아이 이름만 넣으면<br>그림과 글이 있는 동화책 PDF가 완성돼요.</p>
+</div>
+
+<script src="stories.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
