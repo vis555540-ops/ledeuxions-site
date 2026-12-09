@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Publisher Tycoon</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <h1 id="t-title">PUBLISHER TYCOON</h1>
+    <p id="t-sub" class="sub">dig up gems · pick a store · set a price · go viral</p>
+  </div>
+  <div class="topbar-btns">
+    <button id="mute-btn" class="lang mute" onclick="window.toggleMute&&window.toggleMute()" aria-label="toggle sound" aria-pressed="false">🔊</button>
+    <button id="lang-btn" class="lang" onclick="toggleLang()">한국어</button>
+  </div>
+</header>
+
+<!-- ===== STAT BAR ===== -->
+<section class="statbar">
+  <div class="stat"><span id="lbl-cash" class="lbl">Cash</span><b id="stat-cash">$0</b></div>
+  <div class="stat"><span id="lbl-net" class="lbl">Net Worth</span><b id="stat-net">$0</b></div>
+  <div class="stat"><span id="lbl-day" class="lbl">Day</span><b id="stat-day">1</b></div>
+  <div class="stat"><span id="lbl-titles" class="lbl">Titles</span><b id="stat-titles">0</b></div>
+  <div class="stat"><span id="lbl-rep" class="lbl">Rep</span><b id="stat-rep">0</b></div>
+</section>
+
+<!-- ===== CONTROLS: the office room is the view, the PC is how you DO things ===== -->
+<nav class="controls">
+  <div class="tabs">
+    <button id="pc-btn" class="tab pc-launch" onclick="openPC()">💻 <span id="pc-btn-lbl">PC</span></button>
+  </div>
+  <div class="daybtns">
+    <button id="auto-btn" class="ghost" onclick="toggleAuto()">Auto ⏩</button>
+    <button id="next-btn" class="primary" onclick="nextDay()">Next Day ▶</button>
+    <button id="reset-btn" class="ghost tiny" onclick="resetGame()">Reset</button>
+  </div>
+</nav>
+
+<!-- ===== "지금 할 일" NEXT-ACTION HINT BANNER ===== -->
+<div id="hint-banner" class="hint-banner"></div>
+
+<!-- ===== ISO OFFICE (the room you look at) + STATUS BOARD to its right ===== -->
+<main class="layout">
+  <div class="iso-wrap">
+    <canvas id="iso-canvas" width="760" height="500" aria-label="Isometric office view"></canvas>
+    <canvas id="iso-chars" width="760" height="500" aria-hidden="true"></canvas>
+    <div id="iso-caption" class="iso-caption"></div>
+    <div id="iso-office-actions" class="iso-office-actions"></div>
+  </div>
+  <!-- the "현황판 / Status Board" pixel monitor — lives in the empty space at
+       the RIGHT of the room on desktop; stacks UNDER the room on mobile.
+       Pure DOM, refilled by renderStatusBoard() on every state change only. -->
+  <aside id="status-board" class="board" aria-label="Status board"></aside>
+</main>
+
+<!-- ===== THE DESK COMPUTER: a retro-browser overlay with internet tabs ===== -->
+<div id="pc-overlay" class="pc-overlay" onclick="if(event.target===this)closePC()">
+  <div class="pc-window">
+    <div class="pc-titlebar">
+      <span class="pc-dots"><i></i><i></i><i></i></span>
+      <span id="pc-wtitle" class="pc-wtitle">Publisher OS</span>
+      <button class="pc-close" onclick="closePC()" aria-label="close">✕</button>
+    </div>
+
+    <div class="pc-tabs" role="tablist">
+      <button class="pc-tab active" data-tab="overview"   onclick="switchPcTab('overview')">🏠 <span id="pct-overview"></span></button>
+      <button class="pc-tab"        data-tab="market"     onclick="switchPcTab('market')">🛒 <span id="pct-market"></span></button>
+      <button class="pc-tab"        data-tab="realestate" onclick="switchPcTab('realestate')">🏢 <span id="pct-realestate"></span></button>
+      <button class="pc-tab"        data-tab="mytitles"   onclick="switchPcTab('mytitles')">📂 <span id="pct-mytitles"></span></button>
+      <button class="pc-tab"        data-tab="staff"      onclick="switchPcTab('staff')">👥 <span id="pct-staff"></span></button>
+      <button class="pc-tab"        data-tab="welfare"    onclick="switchPcTab('welfare')">🛋️ <span id="pct-welfare"></span></button>
+      <button class="pc-tab"        data-tab="bank"       onclick="switchPcTab('bank')">🏦 <span id="pct-bank"></span></button>
+    </div>
+
+    <div class="pc-addr">
+      <span class="pc-lock">🔒</span>
+      <span id="pc-url" class="pc-url">pub://overview</span>
+    </div>
+
+    <div class="pc-body">
+      <!-- 🏠 OVERVIEW -->
+      <div id="pc-overview" class="pc-panel">
+        <h2 id="ov-h" class="section-h">At a Glance</h2>
+        <div id="pc-stats" class="pc-stats"></div>
+        <h2 id="trend-h" class="section-h">Net Worth Trend</h2>
+        <div class="pixchart-wrap">
+          <div class="pixchart-head"><span id="trend-label">Net Worth / day</span><span id="trend-peak" class="pk-peak"></span></div>
+          <canvas id="trend-chart" class="pixchart" width="240" height="96" aria-label="Net worth trend"></canvas>
+          <div class="pixchart-axis"><span id="trend-x0">−14d</span><span id="trend-x1">now</span></div>
+        </div>
+        <h2 id="news-h" class="section-h">News Ticker</h2>
+        <div id="log" class="log"></div>
+      </div>
+
+      <!-- 🛒 MARKET -->
+      <div id="pc-market" class="pc-panel" style="display:none">
+        <div id="trend-panel" class="trend-panel"></div>
+        <h2 id="market-h" class="section-h">Discovery Market</h2>
+        <div id="market" class="cards market-grid"></div>
+      </div>
+
+      <!-- 🏢 REAL ESTATE -->
+      <div id="pc-realestate" class="pc-panel" style="display:none">
+        <h2 id="office-h" class="section-h">Office</h2>
+        <div id="office" class="office"></div>
+        <h2 id="buildings-h" class="section-h">Offices &amp; Buildings</h2>
+        <div id="buildings" class="buildings"></div>
+      </div>
+
+      <!-- 📂 MY TITLES -->
+      <div id="pc-mytitles" class="pc-panel" style="display:none">
+        <div id="mytitles-list">
+          <h2 id="vault-h" class="section-h">Unpublished Vault</h2>
+          <div id="vault" class="cards"></div>
+          <h2 id="portfolio-h" class="section-h">Your Portfolio</h2>
+          <div id="portfolio" class="cards"></div>
+        </div>
+        <div id="mytitles-detail" style="display:none"></div>
+      </div>
+
+      <!-- 👥 STAFF -->
+      <div id="pc-staff" class="pc-panel" style="display:none">
+        <h2 id="staff-h" class="section-h">Hire Staff</h2>
+        <div id="staff-panel" class="staff-panel"></div>
+      </div>
+
+      <!-- 🛋️ WELFARE -->
+      <div id="pc-welfare" class="pc-panel" style="display:none">
+        <h2 id="welfare-h" class="section-h">Office Welfare</h2>
+        <div id="welfare-panel" class="staff-panel"></div>
+      </div>
+
+      <!-- 🏦 BANK -->
+      <div id="pc-bank" class="pc-panel" style="display:none">
+        <h2 id="bank-h" class="section-h">The Bank</h2>
+        <div id="bank-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FIRST-RUN COACH BUBBLE ===== -->
+<div id="coach" class="coach" role="status" aria-live="polite"></div>
+
+<!-- ===== TOAST (non-blocking feedback) ===== -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== MODAL (publish / bankruptcy) ===== -->
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"></div>
+
+<script src="js/data.js"></script>
+<script src="js/iso.js"></script>
+<script src="js/game.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/juice.js"></script>
+</body>
+</html>
