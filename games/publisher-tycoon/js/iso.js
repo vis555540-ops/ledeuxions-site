@@ -38,7 +38,7 @@ const SPRITE = {
  * sprite (headphones + hoodie), told apart by per-person palette tints. The
  * distinguished older "appraiser"/vest look is NOT used for staff (it reads as a
  * boss); the boss alone keeps the executive look. Low-spec: no new art. */
-const ROLE_SPRITE = { marketer:"marketer", appraiser:"marketer", ops:"marketer", qa:"marketer", cm:"marketer" };
+const ROLE_SPRITE = { marketer:"marketer", appraiser:"appraiser", ops:"marketer", qa:"marketer", cm:"marketer" };
 const ART_BASE = "art/sprites/";
 const FOOT_MARGIN = 20;   // every PNG: foot anchor is 20px up from the bottom edge
 
@@ -62,12 +62,15 @@ const MON_SHRINK = 0.78;  // monitor drawn smaller so it frames the worker, neve
 const MON_DROP   = 2;     // monitor top peeks around shoulder height (behind the person)
 
 /* Room size + capacity per office tier (index into OFFICES in data.js).
- * cols x rows of floor tiles. Capacity drives how many desks we draw. */
+ * cols x rows of floor tiles. Capacity drives how many desks we draw — plus ONE
+ * more for the owner's own desk (see getLayout's deskCount), so cols are sized
+ * to fit `capacity+1` desks under genWorkstations' packing, not just `capacity`
+ * (tier 2 already had a spare slot; 0/1/3 were exactly full and needed +2 cols). */
 const ROOMS = [
-  { cols: 4,  rows: 4 },   // 0 Bedroom / semi-basement (cramped)
-  { cols: 8,  rows: 4 },   // 1 Co-work Hotdesk
+  { cols: 6,  rows: 4 },   // 0 Bedroom / semi-basement (cramped)
+  { cols: 10, rows: 4 },   // 1 Co-work Hotdesk
   { cols: 8,  rows: 7 },   // 2 Studio Loft
-  { cols: 12, rows: 7 }    // 3 Publisher Tower
+  { cols: 14, rows: 7 }    // 3 Publisher Tower
 ];
 
 /* ---- sprite loading ---- */
@@ -108,6 +111,12 @@ function getLayout(officeIdx){
   const room = ROOMS[officeIdx] || ROOMS[ROOMS.length-1];
   const cols = room.cols, rows = room.rows;
   const cap = (typeof OFFICES!=="undefined" && OFFICES[officeIdx]) ? OFFICES[officeIdx].capacity : cols;
+  // Desks drawn = capacity + 1: `capacity` is the STAFF hiring cap (see game.js
+  // staffCap()/office().capacity, untouched), but the OWNER also sits at a desk
+  // in this same room, so one extra desk is needed or the last hired staffer has
+  // nowhere to render. This `deskCount` is purely a rendering value — it never
+  // flows back into hiring or concurrent-title-launch limits.
+  const deskCount = cap + 1;
 
   // centre the floor diamond horizontally; leave head/wall room vertically
   const centerSkew = ((cols-1) - (rows-1)) / 2 * (ISO.TW/2);
@@ -115,7 +124,7 @@ function getLayout(officeIdx){
   const floorH = (cols + rows - 2) * (ISO.TH/2);
   const originY = Math.round(Math.max(ISO.WALL_H + 64, (ISO.CH - floorH)/2));
 
-  const lay = { cols, rows, originX, originY, ws: genWorkstations(cols, rows, cap), staticCv:null };
+  const lay = { cols, rows, originX, originY, ws: genWorkstations(cols, rows, deskCount), staticCv:null };
   lay.staticCv = buildStatic(lay);
   layoutCache[officeIdx] = lay;
   return lay;
