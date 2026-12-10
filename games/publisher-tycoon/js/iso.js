@@ -32,7 +32,15 @@ const SPRITE = {
   appraiser: { file: "char_appraiser.png", scale: 0.12 },
   desk:      { file: "desk.png",           scale: 0.13 },
   chair:     { file: "chair.png",          scale: 0.115 },
-  monitor:   { file: "monitor.png",        scale: 0.10 }
+  monitor:   { file: "monitor.png",        scale: 0.10 },
+  /* REAL seated art (2026-12-10): a genuine "sitting in an office chair, facing
+   * the monitor, hands typing" sprite per role — replaces the old trick of
+   * clipping the STANDING sprite at the desk line (see SEATED comment below).
+   * Each PNG already contains its own chair (legs tucked/under, feet visible),
+   * so these are drawn standalone, not stacked with chair.png/desk.png. */
+  boss_sit:      { file: "char_boss_sit.png",      scale: 0.14 },
+  marketer_sit:  { file: "char_marketer_sit.png",  scale: 0.095 },
+  appraiser_sit: { file: "char_appraiser_sit.png", scale: 0.126 }
 };
 /* STAFF are ordinary rank-and-file workers — all use the casual young "marketer"
  * sprite (headphones + hoodie), told apart by per-person palette tints. The
@@ -42,8 +50,18 @@ const ROLE_SPRITE = { marketer:"marketer", appraiser:"appraiser", ops:"marketer"
 const ART_BASE = "art/sprites/";
 const FOOT_MARGIN = 20;   // every PNG: foot anchor is 20px up from the bottom edge
 
-/* ---- SEATED workers: with only a STANDING sprite, "a person working at a
- * computer" is faked so the worker is clearly VISIBLE (not a head behind a box):
+/* ---- SEATED workers ---------------------------------------------------------
+ * 2026-12-10: real seated art now exists (SPRITE.*_sit, see above) — a genuine
+ * "sitting in an office chair, legs bent, facing the monitor, hands typing"
+ * sprite per role, with its own chair baked in. drawCharLayer() draws that
+ * sprite directly at the seat tile, no chair.png/desk.png stacked underneath it
+ * and no clipping, because the real art is already correctly proportioned and
+ * already shows the person sitting down — not a standing figure sliced off.
+ *
+ * The OLD trick below is kept ONLY as a fallback for any role that somehow has
+ * no matching *_sit art (so nothing breaks / goes blank): with just a STANDING
+ * sprite, "a person working at a computer" was faked so the worker stayed
+ * clearly VISIBLE (not a head behind a box):
  *   1. SIT TO THE SIDE — the worker sits SEAT_SIDE px LEFT of the monitor (which
  *      is shifted MON_SIDE px right and drawn a bit smaller/lower), so their head,
  *      shoulders and chest read BESIDE the screen, not hidden behind it.
@@ -51,8 +69,8 @@ const FOOT_MARGIN = 20;   // every PNG: foot anchor is 20px up from the bottom e
  *      top (SEAT_ABOVE), then CLIPPED at the desk line so the lap/legs never show
  *      (the desk, drawn IN FRONT, hides the seam).
  *   3. CHAIR behind them (raised CHAIR_RISE) so its back peeks up behind the sitter.
- * Net: "a person sitting at a desk, working at a computer", head bobbing. The boss
- * keeps seat 0 (the clickable monitor). Low-spec: no new art. */
+ * Net (fallback only): "a person sitting at a desk, working at a computer", head
+ * bobbing. The boss keeps seat 0 (the clickable monitor). */
 const SEAT_SIDE  = 7;     // a seated worker sits this far to the LEFT of their monitor
 const SEAT_ABOVE = 28;    // px of the worker (head + shoulders + chest) rising above the desk line
 const CHAIR_RISE = 15;    // px the occupied chair rises so its back peeks behind the sitter
@@ -935,23 +953,44 @@ function drawCharLayer(ctx, t){
     const st = updateWalk(walkKeyFor(who,k), seatFoot, lay, t, !ANIM.reduce && !resting);
     const walking = st.mode === "walk";
 
-    // ---- STATION bundle: desk + monitor drawn FIRST, then the seated worker ON
-    //      TOP (front-most) so the whole person is visible, unoccluded, with the
-    //      monitor peeking BEHIND their shoulder — clearly "working at a computer". ----
+    // ---- STATION bundle ----------------------------------------------------
+    // With real seated art (sitKey below) the sprite already IS "a person
+    // sitting at a desk, chair included" — so we just draw it at the seat tile,
+    // plus the monitor beside it (kept for the boss's clickable "open PC" spot
+    // and for the ambient screen-glow read). No separate chair.png/desk.png are
+    // stacked under it and nothing is clipped; that whole trick (SEAT_SIDE,
+    // CHAIR_RISE, SEAT_ABOVE, the desk-line clip) only runs as a FALLBACK for a
+    // role with no *_sit art yet, so nothing silently breaks.
+    const sitKey = key + "_sit";
+    const hasSit = !!(IMGS[sitKey] && IMGS[sitKey].naturalWidth && SPRITE[sitKey]);
     drawables.push({ sortY: seatFoot.y, draw:()=>{
-      const pFoot = { x: seatFoot.x - SEAT_SIDE, y: seatFoot.y };
-      // 1) chair (backmost) — raised so its back peeks behind the sitter
-      drawSprite(ctx, "chair", walking ? seatFoot : pFoot, walking ? CHAIR_EMPTY : CHAIR_RISE);
-      // 2) ground shadow (behind the desk, under the tucked feet — anti-float kept)
+      const pFoot = hasSit ? seatFoot : { x: seatFoot.x - SEAT_SIDE, y: seatFoot.y };
+      if(!hasSit){
+        // FALLBACK: old clipped-standing-sprite trick (see SEATED comment above)
+        drawSprite(ctx, "chair", walking ? seatFoot : pFoot, walking ? CHAIR_EMPTY : CHAIR_RISE);
+      } else if(walking){
+        // the seat is empty while this person is out walking — show a plain
+        // tucked-in chair so the desk doesn't look abandoned/mid-air.
+        drawSprite(ctx, "chair", seatFoot, CHAIR_EMPTY);
+      }
+      // ground shadow (anti-float kept), under the sitter's own foot
       if(!walking) groundShadow(ctx, pFoot, 0.22);
-      // 3) desk, then 4) monitor BEHIND the person (offset right, so it peeks by the shoulder)
-      drawSprite(ctx, "desk", seatFoot, 0);
+      // desk (fallback only — real *_sit art already shows its own worksurface/
+      // chair, so a second desk.png behind it would just double up) + monitor
+      // (kept for every seat: it's the boss's clickable "open PC" hotspot and
+      // reads as the screen everyone's facing)
+      if(!hasSit) drawSprite(ctx, "desk", seatFoot, 0);
+      // NOTE: always the same deskOffY (not adjusted for hasSit) — isoBossMonitorRect()
+      // computes the boss's clickable "open PC" box with this same deskOffY, so the
+      // two must never drift apart or the click target stops matching what's drawn.
       drawMonitor(ctx, seatFoot, deskOffY);
-      // 5) the PERSON, front-most and clipped at the desk line (legs read as tucked under)
+      // the PERSON, front-most
       if(!walking){
         let offY = 0, emoji = null, emojiAlpha = 0;
-        const standHead = (im && im.naturalHeight) ? (im.naturalHeight - FOOT_MARGIN)*SPRITE[key].scale : 80;
-        offY = (deskTopY + SEAT_ABOVE) - standHead;         // seat so head→chest clear the desk line
+        if(!hasSit){
+          const standHead = (im && im.naturalHeight) ? (im.naturalHeight - FOOT_MARGIN)*SPRITE[key].scale : 80;
+          offY = (deskTopY + SEAT_ABOVE) - standHead;       // seat so head→chest clear the desk line
+        }
         if(!ANIM.reduce){
           offY += 0.9*(0.5+0.5*Math.sin(tsec*2.2 + phase));          // breathing bob
           if(!resting) offY += 0.8*(0.5+0.5*Math.sin(tsec*6.0 + phase)); // "typing" micro-bob
@@ -966,11 +1005,14 @@ function drawCharLayer(ctx, t){
               else                  offY -= 3*rem; } }
         }
         ctx.save(); if(resting) ctx.globalAlpha = 0.5;
-        // clip just below the desk's front line so the lap/legs aren't drawn (seated)
-        drawPersonSprite(ctx, key, pFoot, offY, tint, seatFoot.y - deskTopY + 16);
+        const drawKey = hasSit ? sitKey : key;
+        // fallback only: clip just below the desk's front line so the lap/legs
+        // aren't drawn (seated); real *_sit art needs no clip, it's already seated.
+        const clipBottom = hasSit ? null : (seatFoot.y - deskTopY + 16);
+        drawPersonSprite(ctx, drawKey, pFoot, offY, tint, clipBottom);
         ctx.restore();
-        if(resting) drawEmojiAbove(ctx, key, pFoot, offY, "💤", 0.9);
-        else if(emoji && emojiAlpha>0) drawEmojiAbove(ctx, key, pFoot, offY, emoji, emojiAlpha);
+        if(resting) drawEmojiAbove(ctx, drawKey, pFoot, offY, "💤", 0.9);
+        else if(emoji && emojiAlpha>0) drawEmojiAbove(ctx, drawKey, pFoot, offY, emoji, emojiAlpha);
       }
     }});
 
