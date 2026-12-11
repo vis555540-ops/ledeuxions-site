@@ -795,6 +795,71 @@ function tintFor(who, k){
   return STAFF_TINTS[h % STAFF_TINTS.length];
 }
 
+/* ---- ROLE BADGES: small SHAPE icons on top of the tint -----------------------
+ * marketer/ops/qa/cm all reuse the exact same "marketer" sprite art and are told
+ * apart above only by STAFF_TINTS — a very faint (0.22-0.26 alpha) colour wash.
+ * With several hired at once that reads as near-identical "clones", and the
+ * owner is color-blind, so colour alone is never an acceptable ID cue (see the
+ * tile/wall comment at the top of this file). Same design language as the
+ * rooftop game's ally markers (shape-coded, not colour-coded): a tiny vector
+ * badge drawn near the shoulder. The tint stays — this is an ADDITIONAL cue,
+ * not a replacement. boss/appraiser already have dedicated art and need none. */
+const ROLE_BADGE = { marketer:"megaphone", ops:"gear", qa:"magnifier", cm:"chat" };
+function drawBadgeShape(ctx, kind, x, y){
+  const r = 6.4;                                  // backing plate radius
+  ctx.save();
+  ctx.fillStyle = "rgba(255,250,238,0.94)";        // light plate: icon reads over any tint/sprite colour
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "rgba(28,20,12,0.8)"; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.stroke();
+
+  ctx.fillStyle = "#241c13"; ctx.strokeStyle = "#241c13";
+  ctx.lineWidth = 1.1; ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+  if(kind === "megaphone"){                        // marketer: bell + sound arcs
+    ctx.beginPath();
+    ctx.moveTo(x-3.6, y-1.5); ctx.lineTo(x-3.6, y+1.5);
+    ctx.lineTo(x+0.6, y+3.1); ctx.lineTo(x+0.6, y-3.1);
+    ctx.closePath(); ctx.fill();
+    ctx.fillRect(x-4.6, y-0.9, 1.2, 1.8);           // grip
+    ctx.beginPath(); ctx.arc(x+2.0, y, 1.5, -0.9, 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x+3.1, y, 2.6, -0.75, 0.75); ctx.stroke();
+  } else if(kind === "gear"){                       // ops: toothed gear
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI*2); ctx.fill();
+    for(let i=0;i<6;i++){
+      const a = i/6*Math.PI*2, tx = x+Math.cos(a)*3.1, ty = y+Math.sin(a)*3.1;
+      ctx.save(); ctx.translate(tx,ty); ctx.rotate(a);
+      ctx.fillRect(-0.8,-1.0,1.6,2.0);
+      ctx.restore();
+    }
+    ctx.fillStyle = "rgba(255,250,238,0.94)";
+    ctx.beginPath(); ctx.arc(x, y, 1.1, 0, Math.PI*2); ctx.fill();   // centre hole
+  } else if(kind === "magnifier"){                  // qa: lens + handle
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(x-0.9, y-0.9, 2.3, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+0.8, y+0.8); ctx.lineTo(x+3.1, y+3.1); ctx.stroke();
+  } else if(kind === "chat"){                       // cm: speech bubble + tail
+    const w=6.8, h=4.6, bx=x-w/2, by=y-h/2-0.4, rr=1.1;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bx, by, w, h, rr); else ctx.rect(bx, by, w, h);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x-1.8, by+h); ctx.lineTo(x-3.0, by+h+2.0); ctx.lineTo(x-0.4, by+h);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+/* badge screen position: anchored off the same foot+offY the sprite itself is
+ * drawn at (see drawPersonSprite), so it tracks sitting/walking/bobbing without
+ * ever drifting off the character. Sits at shoulder height, upper-left. */
+function drawRoleBadge(ctx, role, drawKey, foot, offY){
+  const kind = ROLE_BADGE[role]; if(!kind) return;               // boss/appraiser: no badge
+  const im = IMGS[drawKey]; if(!im || !im.naturalWidth) return;
+  const hpx = (im.naturalHeight - FOOT_MARGIN)*SPRITE[drawKey].scale;
+  const bx = foot.x - 9, by = foot.y - (offY||0) - hpx*0.78;
+  drawBadgeShape(ctx, kind, bx, by);
+}
+
 /* ---- MOVEMENT: a tiny per-character state machine (왔다갔다) -----------------
  * Default is seated+working. Occasionally (staggered, randomised) one stands,
  * walks out to a hangout spot and back over a couple of seconds, then sits again.
@@ -1011,6 +1076,7 @@ function drawCharLayer(ctx, t){
         const clipBottom = hasSit ? null : (seatFoot.y - deskTopY + 16);
         drawPersonSprite(ctx, drawKey, pFoot, offY, tint, clipBottom);
         ctx.restore();
+        drawRoleBadge(ctx, who.role, drawKey, pFoot, offY);
         if(resting) drawEmojiAbove(ctx, drawKey, pFoot, offY, "💤", 0.9);
         else if(emoji && emojiAlpha>0) drawEmojiAbove(ctx, drawKey, pFoot, offY, emoji, emojiAlpha);
       }
@@ -1026,6 +1092,7 @@ function drawCharLayer(ctx, t){
       drawables.push({ sortY: wFoot.y, draw:()=>{
         groundShadow(ctx, wFoot, 0.24);                     // anti-float (walking)
         drawPersonSprite(ctx, key, wFoot, bob, tint, null); // full standing sprite, correct depth
+        drawRoleBadge(ctx, who.role, key, wFoot, bob);
       }});
     }
   });
