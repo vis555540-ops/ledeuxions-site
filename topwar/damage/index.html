@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOP WAR 데미지 계산기 · S4558</title>
+<style>
+  :root{
+    --bg:#11151c; --panel:#1a2029; --panel2:#161c25; --line:#2a3340; --text:#e6eaf0;
+    --muted:#96a3b6; --accent:#f0b429; --accent2:#4da3ff; --ok:#38d39f; --warn:#ff7a6b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;line-height:1.55}
+  a{color:var(--accent2)}
+  h1,h2,h3,p{margin:0}
+  .site-head{padding:20px 16px 0}
+  .head-inner{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;
+    align-items:flex-end;gap:14px;flex-wrap:wrap}
+  h1{font-size:22px;letter-spacing:-.01em}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:13px}
+  .sub a{color:var(--accent2);text-decoration:none;white-space:nowrap}
+  .sub a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 60px}
+
+  /* 상단 결과 */
+  .hero{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi{background:linear-gradient(135deg,#1d2532,#161c25);border:1px solid var(--line);
+    border-radius:14px;padding:13px 14px;min-width:0}
+  .kpi.hero{border-color:#3a3320}
+  .kpi .lbl{color:var(--muted);font-size:12px;letter-spacing:.03em}
+  .kpi .val{display:block;font-size:26px;font-weight:800;letter-spacing:.01em;margin:1px 0 2px;
+    font-variant-numeric:tabular-nums;color:var(--text);overflow-wrap:anywhere;line-height:1.2}
+  .kpi.hero .val{color:var(--accent)}
+  .kpi .hint{color:var(--muted);font-size:12px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;
+    padding:13px 16px;margin-bottom:10px}
+  h2{font-size:15px;margin-bottom:3px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .tag{font-size:11px;color:var(--accent);border:1px solid #3a3320;background:#241f10;
+    padding:1px 7px;border-radius:99px;white-space:nowrap;font-weight:400}
+  .tag.blue{color:var(--accent2);border-color:#1e3350;background:#111c2b}
+  .tag.green{color:var(--ok);border-color:#1d4a38;background:#0d241b}
+  .desc{color:var(--muted);font-size:13px;margin-top:5px}
+  .desc b{color:var(--text);font-weight:600}
+  .muted{color:var(--muted)}
+  .note{background:#151b24;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted);margin-top:12px}
+  .note b{color:var(--text)}
+  .footer{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.8}
+  .footer a{color:var(--accent2);text-decoration:none}
+  .footer a:hover{text-decoration:underline}
+
+  /* 입력 */
+  input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;outline:none;min-width:0}
+  input:focus,select:focus{border-color:var(--accent2)}
+  button{font:inherit;cursor:pointer;border-radius:8px}
+  button.primary{background:var(--accent);color:#111;border:0;padding:8px 14px;font-weight:700}
+  button.ghost{background:#2a3340;color:var(--text);border:0;padding:8px 14px}
+  .segmented{display:inline-flex;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:3px;gap:2px}
+  .segmented button{background:transparent;border:0;color:var(--muted);padding:7px 16px;
+    border-radius:7px;font-weight:700;font-size:13px}
+  .segmented button.on{background:var(--accent);color:#111}
+
+  .quickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:13px 0 2px}
+  .quick-label{font-size:12px;color:var(--muted);margin-right:2px}
+  .chip{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    padding:7px 12px;border-radius:99px;font-size:12.5px}
+  .chip:hover{border-color:var(--accent2);color:var(--accent2)}
+  .chip.primary{color:var(--accent);border-color:#3a3320;background:#241f10}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;
+    padding:0;margin:12px 0}
+  .steps li{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:9px 11px;font-size:12.5px;color:var(--muted);min-width:0;line-height:1.4}
+  .steps b{display:inline-flex;width:20px;height:20px;border-radius:50%;background:#2a3340;
+    color:var(--accent);align-items:center;justify-content:center;font-size:11px;margin-right:5px}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px}
+  .main-cols{margin-bottom:12px;align-items:stretch}
+  .col{min-width:0}
+  .side{display:flex;flex-direction:column;min-width:0}
+  .eff-card{position:sticky;top:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;margin-top:9px}
+  .field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .field label{font-size:13px;color:var(--muted);line-height:1.35}
+  .field input,.field select{width:100%}
+  .field .hint{font-size:11.5px;color:var(--muted);opacity:.9}
+  .span2{grid-column:1 / -1}
+  .check{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);margin-top:5px}
+  .check input{width:16px;height:16px;accent-color:var(--accent)}
+  details.subdetails{margin-top:10px;border-top:1px solid var(--line);padding-top:7px}
+  details.subdetails>summary{cursor:pointer;color:var(--accent2);font-size:12.5px}
+  details.subdetails>summary:hover{text-decoration:underline}
+
+  /* 계산 결과 공유 바 */
+  .compose{padding:12px 16px}
+  .compose-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;
+    font-size:13px;color:var(--muted)}
+  .sharebar{display:flex;gap:2px;height:14px;margin:8px 0 7px;background:#232c38;
+    border-radius:4px;overflow:hidden}
+  .sharebar .seg{height:100%;border-radius:4px;min-width:2px;transition:width .15s}
+  .seg.normal{background:var(--accent2)}
+  .seg.element{background:var(--accent)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .legend b{color:var(--text);font-variant-numeric:tabular-nums}
+  .legend em{font-style:normal;color:var(--muted);font-size:12px;margin-left:3px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;
+    vertical-align:1px}
+  .dot.normal{background:var(--accent2)}
+  .dot.element{background:var(--accent)}
+
+  /* 효율 */
+  .toprec{display:flex;flex-direction:column;gap:1px;background:#10231b;border:1px solid #1d4a38;
+    border-left:3px solid var(--ok);border-radius:8px;padding:9px 11px;margin:9px 0 4px}
+  .toprec-lbl{font-size:11px;color:var(--ok);font-weight:800;letter-spacing:.04em}
+  .toprec strong{font-size:15px;line-height:1.3}
+  .toprec #topRecGain{font-size:12.5px;color:var(--ok);font-variant-numeric:tabular-nums}
+  .eff-list{max-height:565px;overflow:auto;padding-right:4px;margin-top:4px}
+  .effrow{display:grid;grid-template-columns:minmax(128px,1.45fr) minmax(56px,1fr) 66px;
+    gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #202833}
+  .effrow:last-child{border-bottom:0}
+  .efflabel{font-size:12.5px;color:var(--text);line-height:1.3}
+  .efflabel small{display:block;color:var(--muted);font-size:10.5px;margin-top:0}
+  .efftrack{background:#232c38;height:8px;border-radius:4px;overflow:hidden}
+  .efffill{height:100%;background:var(--accent);border-radius:4px}
+  .effval{text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--accent)}
+  .effval.dim{color:var(--muted)}
+  .rec{font-size:10px;color:#0d1a14;background:var(--ok);border-radius:99px;padding:0 6px;
+    margin-left:5px;font-weight:700;white-space:nowrap;vertical-align:1px}
+
+  .formula{font-size:12px;color:var(--muted);line-height:1.75;background:#151b24;
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .formula b{color:var(--text)}
+  .formula code{color:var(--accent2)}
+  .formula .line{margin-bottom:3px}
+  .bigline{font-size:13px;color:var(--text);margin-top:8px;line-height:1.7}
+
+  details.card{padding:0}
+  details.card>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:700;
+    font-size:14px;display:flex;align-items:center;gap:8px}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>summary::after{content:"＋";margin-left:auto;color:var(--muted);font-weight:400}
+  details.card[open]>summary::after{content:"−"}
+  details.card .details-body{padding:0 16px 14px}
+
+  .hidden-list{margin:7px 0 9px;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.75}
+  .hidden-list b{color:var(--text);font-weight:600}
+
+  /* 표 */
+  table.ref{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  table.ref th,table.ref td{border-bottom:1px solid var(--line);padding:5px 5px;text-align:left;
+    color:var(--muted);vertical-align:top}
+  table.ref th{color:var(--text);font-weight:600;position:sticky;top:0;background:#1e2631}
+  table.ref td b{color:var(--text)}
+  table.ref tr:last-child td{border-bottom:0}
+  .scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  .scroll table.ref{margin:0}
+  .ok{color:var(--ok)}
+  .warn{color:var(--warn)}
+
+  body:not(.detail) .detail-only{display:none}
+  body.detail .simple-only{display:none}
+
+  .eff-slot{min-width:0}
+
+  @media (max-width:900px){
+    .cols{grid-template-columns:1fr}
+    .eff-card{position:static}
+    .eff-list{max-height:none}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi.hero{grid-column:1 / -1}
+    .steps{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .grid2{grid-template-columns:1fr}
+    .span2{grid-column:auto}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi.hero{grid-column:1 / -1}
+    .kpi .val{font-size:22px}
+    .head-inner{align-items:flex-start}
+    .segmented{width:100%}
+    .segmented button{flex:1}
+    .steps{grid-template-columns:1fr 1fr}
+    .effrow{grid-template-columns:minmax(108px,1.35fr) 1fr 58px}
+    .legend{gap:10px}
+  }
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="head-inner">
+    <div>
+      <h1>TOP WAR <span>데미지 계산기</span></h1>
+      <p class="sub">부품 · 전문 · 원소 · 치명타 반영 &nbsp;·&nbsp;
+        <a href="../index.html">정보 사이트 홈으로 →</a></p>
+    </div>
+    <div class="segmented" role="group" aria-label="입력 모드">
+      <button type="button" id="modeSimple" class="on">간단</button>
+      <button type="button" id="modeDetail">상세</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-live="polite">
+    <div class="kpis">
+      <div class="kpi hero">
+        <span class="lbl">전투 총 피해 (추정)</span>
+        <span class="val" id="kTotal">-</span>
+        <span class="hint" id="kTotalHint">일반 + 원소</span>
+      </div>
+      <div class="kpi">
+        <span class="lbl">1턴 일반 피해</span>
+        <span class="val" id="kTurn">-</span>
+        <span class="hint" id="kTurnHint">치명타 기대 포함</span>
+      </div>
+      <div class="kpi">
+        <span class="lbl">원소 폭발 비중</span>
+        <span class="val" id="kElemShare">-</span>
+        <span class="hint" id="kElemHint">폭발 0회</span>
+      </div>
+    </div>
+
+    <div class="card compose">
+      <div class="compose-head">
+        <span>피해 구성</span>
+        <span id="compNote">전쟁의 근원 기준</span>
+      </div>
+      <div class="sharebar" role="img" aria-label="일반 공격과 원소 폭발의 피해 비중">
+        <span class="seg normal" id="segNormal" style="width:100%"></span>
+        <span class="seg element" id="segElement" style="width:0"></span>
+      </div>
+      <div class="legend">
+        <span><i class="dot normal"></i>일반 공격 <b id="legNormal">100%</b><em id="legNormalAbs"></em></span>
+        <span><i class="dot element"></i>원소 폭발 <b id="legElement">0%</b><em id="legElementAbs"></em></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="quickbar">
+    <span class="quick-label">빠른 설정</span>
+    <button type="button" class="chip primary" data-preset="boss">전쟁의 근원 (원소 5회)</button>
+    <button type="button" class="chip" data-preset="pvp">PvP (원소 끔)</button>
+    <button type="button" class="chip" id="resetBtn">기본값</button>
+  </div>
+
+  <ol class="steps" aria-label="사용 순서">
+    <li><b>1</b> 기본 공격력·출전 수 입력</li>
+    <li><b>2</b> 부품·전문 레벨 선택</li>
+    <li><b>3</b> 원소 폭발 켜기</li>
+    <li><b>4</b> 추천 확인</li>
+  </ol>
+
+  <form id="calcForm" onsubmit="return false">
+
+    <div class="cols main-cols">
+      <div class="col">
+
+        <div class="card">
+          <h2>1. 기본 <span class="tag green">실측 기반</span></h2>
+          <p class="desc">처음이면 여기와 2번만 고쳐도 됩니다.</p>
+          <div class="grid2">
+            <div class="field span2">
+              <label for="baseAtk">기본 공격력 (1유닛)</label>
+              <input type="number" id="baseAtk" value="650000000" min="1" step="1000000">
+              <span class="hint" id="baseAtkHuman">= 6.5억 · 80레벨 예시</span>
+            </div>
+            <div class="field">
+              <label for="units">출전 유닛 수</label>
+              <input type="number" id="units" value="383" min="1" step="1">
+              <span class="hint">피해·체력에 정비례</span>
+            </div>
+            <div class="field">
+              <label for="turns">전투 턴 수</label>
+              <input type="number" id="turns" value="35" min="1" step="1">
+              <span class="hint">기본 35턴 · 80렙 50턴</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. 공격력 <span class="tag">합연산</span></h2>
+          <p class="desc">같은 괄호 안에서 더해집니다. 부품·병종은 ×2, 영웅 WAR는 ×1.3 가중.</p>
+          <div class="grid2">
+            <div class="field span2">
+              <label for="atkGeneral">장식·연구·스킨 공격 % (×1)</label>
+              <input type="number" id="atkGeneral" value="1000" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="partsWeapon">부품 무기강화 <span class="muted">Lv1~10</span></label>
+              <select id="partsWeapon">
+                <option value="0">0 · 없음</option>
+                <option value="1">1 · 5%</option><option value="2">2 · 20%</option>
+                <option value="3">3 · 35%</option><option value="4">4 · 60%</option>
+                <option value="5">5 · 90%</option><option value="6">6 · 120%</option>
+                <option value="7">7 · 160%</option><option value="8">8 · 200%</option>
+                <option value="9" selected>9 · 250%</option><option value="10">10 · 300%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="specLevel">전문 강화 레벨 <span class="muted">0~20</span></label>
+              <select id="specLevel">
+                <option value="0">0 · 없음</option>
+                <option value="1">1 · 병종 공격 +8%</option>
+                <option value="2">2 · 병종 체력 +8%</option>
+                <option value="3">3 · 병종 공격 +8%</option>
+                <option value="4">4 · 병종 체력 +8%</option>
+                <option value="5">5 · 전체 공격/체력 +8%</option>
+                <option value="6" selected>6 · 병종 공격/체력 +5%</option>
+                <option value="7">7 · 병종 공격/체력 +5%</option>
+                <option value="8">8 · 병종 공격/체력 +5%</option>
+                <option value="9">9 · 병종 공격/체력 +5%</option>
+                <option value="10">10 · 전체 체력 +15%, 감면 +5%</option>
+                <option value="11">11 · 병종 공격/체력 +5%</option>
+                <option value="12">12 · 병종 공격/체력 +5%</option>
+                <option value="13">13 · 병종 공격/체력 +5%</option>
+                <option value="14">14 · 병종 공격/체력 +5%</option>
+                <option value="15">15 · 전체 공격 +15%, 증뎀 +5%</option>
+                <option value="16">16 · 병종 공격/체력 +5%</option>
+                <option value="17">17 · 출전 +2</option>
+                <option value="18">18 · 행군/채집 속도</option>
+                <option value="19">19 · 병종 공격/체력 +20%</option>
+                <option value="20">20 · 병종 증뎀/감면 +10%</option>
+              </select>
+              <label class="check"><input type="checkbox" id="specAuto" checked> 효과 자동 반영 (누적)</label>
+            </div>
+          </div>
+          <p class="desc">게임 화면은 이번 레벨 획득분(+5%)만 표시합니다. 계산기는 이전 레벨을 <b>누적</b>합니다.</p>
+          <details class="subdetails">
+            <summary>추가 공격력 (영웅 WAR · 기타 · 상성 · 부품 추가)</summary>
+            <div class="grid2">
+              <div class="field">
+                <label for="atkWAR">영웅 WAR 공격 % (×1.3)</label>
+                <input type="number" id="atkWAR" value="0" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="atkOther">기타 공격 % (×1)</label>
+                <input type="number" id="atkOther" value="0" min="0" step="1">
+                <span class="hint">타이탄·메카·군진 등</span>
+              </div>
+              <div class="field">
+                <label for="atkPartsExtra">부품 추가 공격 % (×2)</label>
+                <input type="number" id="atkPartsExtra" value="0" min="0" step="1">
+                <span class="hint">개조·단일병종 공격 등</span>
+              </div>
+              <div class="field">
+                <label for="counterAtk">상성 공격 % (공격 블록 합산)</label>
+                <input type="number" id="counterAtk" value="0" min="0" step="1">
+                <span class="hint">상성 연구 1Lv = 1.2%, 최대 120%</span>
+              </div>
+              <div class="field">
+                <label for="specModuleAtk">전문 모듈 공격 % (무기 강화)</label>
+                <input type="number" id="specModuleAtk" value="2" min="0" step="0.1">
+                <span class="hint">게임 화면의 ‘무기 강화’ +2.0%</span>
+              </div>
+            </div>
+          </details>
+          <p class="desc" id="atkBlockLine"></p>
+        </div>
+
+        <div class="eff-slot" id="effSlot"></div>
+
+        <div class="card">
+          <h2>3. 데미지 증가 <span class="tag">곱연산</span></h2>
+          <p class="desc">공격력과 따로 곱해집니다. 공격력이 클수록 증뎀 1%가 더 이득입니다.</p>
+          <div class="grid2">
+            <div class="field">
+              <label for="partsDmg">부품 데미지 증가 <span class="muted">Lv1~10</span></label>
+              <select id="partsDmg">
+                <option value="0">0 · 없음</option>
+                <option value="1">1 · 5%</option><option value="2">2 · 10%</option>
+                <option value="3">3 · 15%</option><option value="4">4 · 20%</option>
+                <option value="5">5 · 25%</option><option value="6">6 · 30%</option>
+                <option value="7">7 · 35%</option><option value="8" selected>8 · 40%</option>
+                <option value="9">9 · 45%</option><option value="10">10 · 50%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dmgOther">기타 데미지 증가 %</label>
+              <input type="number" id="dmgOther" value="300" min="0" step="1">
+              <span class="hint">영웅·스킬·장식 등</span>
+            </div>
+          </div>
+          <p class="desc" id="dmgBlockLine"></p>
+        </div>
+
+        <div class="card">
+          <h2>4. 원소 <span class="tag">전쟁의 근원</span></h2>
+          <p class="desc">서로 다른 원소 2종이 같은 대상을 때리면 <b>공격력 2000% 폭발</b>, 전투당 최대 5회.
+            전체 피해의 70% 이상을 차지한 사례가 있습니다.</p>
+          <div class="grid2">
+            <div class="field">
+              <label for="elementProcs">폭발 횟수 (0~5)</label>
+              <input type="number" id="elementProcs" value="5" min="0" max="5" step="1">
+            </div>
+            <div class="field">
+              <label for="elementMult">폭발 1회 배율 %</label>
+              <input type="number" id="elementMult" value="2000" min="0" step="100">
+            </div>
+            <div class="field">
+              <label for="elementAmp">원소 피해 증가 %</label>
+              <input type="number" id="elementAmp" value="0" min="0" step="1">
+              <span class="hint">원소 연구·특성 보정</span>
+            </div>
+            <div class="field">
+              <label for="expBasePct">폭발 기준 공격력 %</label>
+              <input type="number" id="expBasePct" value="100" min="0" step="1">
+              <span class="hint">폭발 병종 비중. 전 부대면 100</span>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="elementOn" checked> 원소 폭발 피해 포함</label>
+          <p class="desc" id="elemLine"></p>
+          <p class="desc">같은 원소만 있으면 폭발하지 않습니다. 2개 병종에 다른 원소를 장착하세요.</p>
+        </div>
+
+      </div>
+
+      <aside class="col side">
+        <div class="card eff-card">
+          <h2>무엇을 올리면 늘까 <span class="tag green">현재 수치</span></h2>
+          <div class="toprec">
+            <span class="toprec-lbl">가장 효율적인 업그레이드</span>
+            <strong id="topRecLabel">-</strong>
+            <span id="topRecGain">-</span>
+          </div>
+          <div class="eff-list">
+            <div class="eff" id="effList"></div>
+          </div>
+          <p class="desc" id="effSummary"></p>
+          <p class="desc">막대는 현재 총 피해 대비 증가율. ‘추천’은 내가 올리는 스탯 상위 3개,
+            ‘상대 조건’은 디버프·상대 스펙이라 추천에서 뺐습니다.</p>
+        </div>
+
+        <details class="card">
+          <summary>계산식 보기</summary>
+          <div class="details-body">
+            <div class="formula">
+              <div class="line"><b>D</b> = 기본공격력 × 출전수 × <code>A</code> × <code>H</code> × <code>G</code> × <code>K</code> × <code>C</code> ÷ (1+방어/100) ÷ (1+감면/100) × (1−철벽)</div>
+              <div class="line"><b>A</b> = 1 + (일반 + 2×부품 + 2×병종전문 + 전체전문 + 1.3×영웅WAR + 기타 + 상성) / 100</div>
+              <div class="line"><b>G</b> = 1 + (부품 증뎀 + 전문 증뎀 + 기타 증뎀) / 100</div>
+              <div class="line"><b>H</b> = 1 + 스킬공격 × (1 + 효과향상)</div>
+              <div class="line"><b>C</b> = 1 + 치명률 × (기본치명배율 + 추가치명피해 − 1)</div>
+              <div class="line"><b>K</b> = (1 + 취약/100) × 스킬계수 × (1 − 회피 딜로스/100)</div>
+              <div class="line"><b>원소 폭발</b> = 20 × 기본공격력 × 출전수 × A × (1+원소피해) × G × C ÷ 방어 ÷ 감면 × 철벽</div>
+            </div>
+            <p class="desc"><b>핵심:</b> 같은 괄호는 합연산, 괄호끼리는 곱연산입니다. 공격력이 이미 크면
+              +1%의 체감이 줄고, 증뎀·스킬·원소 같은 별도 곱연산이 효율적입니다.</p>
+            <p class="bigline" id="blockLine"></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <h2>5. 치명타 <span class="tag">기대값</span></h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="baseCritRate">기본 치명타 확률 %</label>
+              <input type="number" id="baseCritRate" value="0" min="0" max="100" step="1">
+            </div>
+            <div class="field">
+              <label for="partsAim">조준강화 부품 <span class="muted">Lv1~10</span></label>
+              <select id="partsAim">
+                <option value="0">0 · 없음</option>
+                <option value="1">1 · 5%</option><option value="2">2 · 10%</option>
+                <option value="3">3 · 15%</option><option value="4">4 · 20%</option>
+                <option value="5">5 · 25%</option><option value="6">6 · 30%</option>
+                <option value="7">7 · 35%</option><option value="8">8 · 40%</option>
+                <option value="9" selected>9 · 45%</option><option value="10">10 · 50%</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="baseCritDmg">기본 추가 치명타 피해 %</label>
+              <input type="number" id="baseCritDmg" value="0" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="partsCritDmg">회심데미지 부품 <span class="muted">Lv1~10</span></label>
+              <select id="partsCritDmg">
+                <option value="0" selected>0 · 없음</option>
+                <option value="1">1 · 5%</option><option value="2">2 · 10%</option>
+                <option value="3">3 · 15%</option><option value="4">4 · 20%</option>
+                <option value="5">5 · 25%</option><option value="6">6 · 30%</option>
+                <option value="7">7 · 35%</option><option value="8">8 · 40%</option>
+                <option value="9">9 · 45%</option><option value="10">10 · 50%</option>
+              </select>
+              <span class="hint">일부 자료는 Lv10 = 250% 배율</span>
+            </div>
+            <div class="field span2">
+              <label for="baseCritMult">치명타 기본 배율</label>
+              <input type="number" id="baseCritMult" value="1.5" min="1" step="0.05">
+              <span class="hint">실측 C = 1.5 + 추가 치명피해</span>
+            </div>
+          </div>
+          <p class="desc" id="critLine"></p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card detail-only">
+          <h2>6. 영웅 고유 스킬 <span class="tag blue">별도 곱연산</span></h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="skillAtk">스킬 기본 공격력 증가 %</label>
+              <input type="number" id="skillAtk" value="0" min="0" step="1">
+              <span class="hint">예: 115.3% → 115.3</span>
+            </div>
+            <div class="field">
+              <label for="skillEff">스킬 효과 향상 %</label>
+              <input type="number" id="skillEff" value="0" min="0" step="1">
+              <span class="hint">H = 1 + 스킬공격 × (1+향상)</span>
+            </div>
+          </div>
+          <p class="desc" id="heroBlockLine"></p>
+          <p class="desc">영웅 고유 스킬의 직접 피해는 포함되지 않습니다. 곱연산 블록만 반영합니다.</p>
+        </div>
+
+        <div class="card detail-only">
+          <h2>7. 상대·방어 <span class="tag">분모</span></h2>
+          <div class="grid2">
+            <div class="field">
+              <label for="enemyDef">상대 방어력 %</label>
+              <input type="number" id="enemyDef" value="50" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="enemyDmgRed">상대 피해 감소 %</label>
+              <input type="number" id="enemyDmgRed" value="50" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="ironWall">철벽 / 최종 피해 감소 %</label>
+              <input type="number" id="ironWall" value="0" min="0" max="100" step="1">
+              <span class="hint">가장 높은 영웅 1명만 적용</span>
+            </div>
+            <div class="field">
+              <label for="enemyCounterDef">상대 상성 방어 %</label>
+              <input type="number" id="enemyCounterDef" value="0" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="vuln">취약 %</label>
+              <input type="number" id="vuln" value="0" min="0" step="1">
+            </div>
+            <div class="field">
+              <label for="skillCoef">스킬 계수 (배율)</label>
+              <input type="number" id="skillCoef" value="1" min="0" step="0.01">
+            </div>
+            <div class="field">
+              <label for="missLoss">회피로 인한 딜로스 %</label>
+              <input type="number" id="missLoss" value="0" min="0" max="100" step="1">
+              <span class="hint">명중 부품으로 줄임. 모르면 0</span>
+            </div>
+          </div>
+          <details class="subdetails">
+            <summary>고급: 숨은 방어 상수 · 가중치</summary>
+            <div class="grid2">
+              <div class="field">
+                <label for="hiddenDef">숨은 방어 상수 %p</label>
+                <input type="number" id="hiddenDef" value="0" step="1">
+                <span class="hint">실측 예 +15.17 (계정별)</span>
+              </div>
+              <div class="field">
+                <label for="hiddenDmg">숨은 감면 상수 %p</label>
+                <input type="number" id="hiddenDmg" value="0" step="1">
+                <span class="hint">실측 예 +57.29 (계정별)</span>
+              </div>
+              <div class="field">
+                <label for="wParts">부품 공격 가중치</label>
+                <input type="number" id="wParts" value="2" min="0" step="0.1">
+              </div>
+              <div class="field">
+                <label for="wSpec">병종 전문 가중치</label>
+                <input type="number" id="wSpec" value="2" min="0" step="0.1">
+              </div>
+              <div class="field">
+                <label for="wWAR">영웅 WAR 가중치</label>
+                <input type="number" id="wWAR" value="1.3" min="0" step="0.1">
+              </div>
+            </div>
+          </details>
+          <p class="bigline" id="blockLine2"></p>
+        </div>
+
+        <div class="card simple-only">
+          <h2>상세 값 안내</h2>
+          <p class="desc">간단 모드에서는 아래 값으로 계산합니다. 바꾸려면 상세 모드로 전환하세요.</p>
+          <ul class="hidden-list" id="hiddenList"></ul>
+          <button type="button" class="ghost" id="goDetail">상세 모드로 바꾸기</button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+  <section class="refs">
+    <details class="card">
+      <summary>부품 10종 · 레벨별 효과</summary>
+      <div class="details-body">
+        <div class="scroll">
+          <table class="ref">
+            <thead><tr><th>부품</th><th>효과</th><th>Lv1</th><th>Lv3</th><th>Lv5</th><th>Lv7</th><th>Lv10</th><th>계산 반영</th></tr></thead>
+            <tbody>
+              <tr><td><b>고속포화</b></td><td>공격 순서(선공)</td><td>5%</td><td>35%</td><td>90%</td><td>160%</td><td><b>300%</b></td><td class="muted">피해량 아님</td></tr>
+              <tr><td><b>무기강화</b></td><td>공격력 증가</td><td>5%</td><td>35%</td><td>90%</td><td>160%</td><td><b>300%</b></td><td class="ok">×2 가중</td></tr>
+              <tr><td><b>장갑강화</b></td><td>체력 증가</td><td>5%</td><td>35%</td><td>90%</td><td>160%</td><td><b>300%</b></td><td class="muted">생존력</td></tr>
+              <tr><td><b>데미지 증가</b></td><td>최종 피해 증가</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="ok">곱연산 G</td></tr>
+              <tr><td><b>받는 피해 감소</b></td><td>피해 경감</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="muted">방어</td></tr>
+              <tr><td><b>조준강화</b></td><td>치명타 확률</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="ok">치명률</td></tr>
+              <tr><td><b>기동강화</b></td><td>회피</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="muted">방어</td></tr>
+              <tr><td><b>회심데미지</b></td><td>치명타 피해</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="ok">치명 배율</td></tr>
+              <tr><td><b>강인</b></td><td>치명타 저항</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="muted">방어</td></tr>
+              <tr><td><b>명중</b></td><td>상대 회피 감소</td><td>5%</td><td>15%</td><td>25%</td><td>35%</td><td><b>50%</b></td><td class="muted">딜로스 방지</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="desc"><b>PvP:</b> 고속포화 → 무기 → 장갑 → 증뎀 → 감면.
+          <b>PvE/보스:</b> 무기 → 증뎀 → 조준 → 회심데미지 → 명중.</p>
+        <p class="desc"><b>2026-12-03 화면 확인:</b> 공속 300%(Lv10) · 생명 250%(Lv9) · 치명 45%(Lv9) · 전체 증뎀 40%(Lv8) · 공격 250%(Lv9). 표와 일치.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>전문 강화(강화 전문화) 1~20레벨</summary>
+      <div class="details-body">
+        <div class="scroll" style="max-height:280px">
+          <table class="ref">
+            <thead><tr><th>Lv</th><th>효과</th><th>누적 병종 공격</th><th>누적 전체 공격</th><th>누적 증뎀</th></tr></thead>
+            <tbody id="specTable"></tbody>
+          </table>
+        </div>
+        <p class="desc">5·10·15레벨은 <b>전 부대 공통</b>이라 3군을 고르게 올리는 쪽이 효율적입니다.
+          추천 순서: 주력 10 → 3군 10 → 주력 17 → 3군 15.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>원소 시스템 요약</summary>
+      <div class="details-body">
+        <table class="ref">
+          <thead><tr><th>항목</th><th>내용</th><th>총 피해 영향</th></tr></thead>
+          <tbody>
+            <tr><td><b>폭발</b></td><td>서로 다른 원소 2종이 같은 대상 적중 → 공격력 2000% 폭발, 전투당 5회</td><td class="ok">매우 큼 (사례 70%+)</td></tr>
+            <tr><td><b>원소 연구 1열</b></td><td>전체 유닛 체력</td><td class="muted">생존력</td></tr>
+            <tr><td><b>원소 연구 2열</b></td><td>해당 원소 공격값 (매 공격 피해)</td><td class="ok">폭발·일반 피해 증가</td></tr>
+            <tr><td><b>원소 연구 3열</b></td><td>2열 10레벨 후 개방, 특성 효과</td><td class="ok">공격/증뎀/치명</td></tr>
+            <tr><td><b>병종 특성</b></td><td>육군: 회심·공격·치명저항 / 해군: 치명률·명중·체력 / 공군: 증뎀·감면·회피</td><td class="ok">공군=증뎀, 해군=체력, 육군=공격</td></tr>
+            <tr><td><b>전환실</b></td><td>해·육·공에 원소를 바꿔 장착</td><td class="ok">2종 다른 원소 필수</td></tr>
+          </tbody>
+        </table>
+        <p class="desc">보스전에서는 폭발을 터뜨리는 병종을 T1(상성 우위)에 두고, 그 병종에 증뎀·치명피해·명중을 몰아주는 방식이 쓰입니다.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>조사 결론 — 총 피해를 늘리는 것</summary>
+      <div class="details-body">
+        <ol class="hidden-list" style="padding-left:20px">
+          <li><b>원소 폭발 5회</b> — 전쟁의 근원에서 가장 큰 단일 증가. 2개 병종·2개 원소 필수.</li>
+          <li><b>데미지 증가(DMG+)</b> — 공격력과 별도 곱연산. 공격 블록이 클수록 1%당 효율이 공격력보다 높음.</li>
+          <li><b>부품 공격(무기강화)</b> — 표시 수치의 2배로 들어가는 구간이 있음. 같은 %p라도 장식의 2배.</li>
+          <li><b>영웅 고유 스킬 공격</b> — C·D와 별개 곱연산. 같은 +30%라도 체감이 가장 큼.</li>
+          <li><b>전문 강화 15레벨</b> — 전체 공격 +15%, 증뎀 +5%. 3군 공통이라 먼저 10/15를 맞추는 편.</li>
+          <li><b>출전 수</b> — 피해와 체력에 동시에 정비례. +1당 100/출전수 %.</li>
+          <li><b>치명타</b> — 기본 배율 1.5. 조준 50% + 회심 +50%면 기대 배율 1.5.</li>
+          <li><b>상성</b> — 육&gt;공&gt;해&gt;육. 연구 1Lv당 1.2%, 최대 120%.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <div class="note">
+    <b>신뢰도:</b> Top War는 공식 데미지 공식을 공개하지 않습니다. 이 계산기는 일본·한국 실측(Progamer.info, topwar-mod wiki, namu wiki)과
+    중국권(口袋奇兵) 커뮤니티 공식을 합친 <b>추정</b>입니다. 계정마다 숨은 상수(방어 1.15, 감면 1.57 등)가 달라
+    절대 피해량은 어긋날 수 있으니, <b>업그레이드 간 상대 비교</b>용으로 쓰세요. 게임 업데이트로 수치가 바뀔 수 있습니다.<br>
+    <b>용어:</b> 여기서 ‘전문’은 중국권의 <b>强化专精(전문 강화)</b>입니다. 탑워에 별도의 ‘전문가’ 피해 시스템이 있는 것은 아니며,
+    영웅·스킬 피해는 ‘영웅 고유 스킬’과 ‘기타 데미지 증가’ 칸에 넣으면 됩니다.<br>
+    <b>반영:</b> 2026-12-03 게임 화면에서 부품 Lv8/9/10과 전문 Lv6(+5%), 모듈 무기 강화 +2.0%를 확인해 기본값에 넣었습니다.
+  </div>
+
+  <div class="footer">
+    출처:
+    <a href="https://wiki.topwar-mod.jp/uncategorized/post-3066/" target="_blank" rel="noopener">topwar-mod wiki (일본)</a> ·
+    <a href="https://topwar.sysout.co.kr/ko/post/2026-07-04-001-Damage3/" target="_blank" rel="noopener">Progamer.info 실측 (한국)</a> ·
+    <a href="https://namu.wiki/w/Top%20War:%20Battle%20Game/%EC%A0%84%ED%88%AC" target="_blank" rel="noopener">namu wiki (한국)</a> ·
+    <a href="https://teletype.in/@sonya_misa/silaangl" target="_blank" rel="noopener">teletype 데미지 가이드 (영어)</a> ·
+    <a href="https://tieba.baidu.com/p/9084108040" target="_blank" rel="noopener">바이두 티에바 공식 (중국)</a> ·
+    <a href="https://tieba.baidu.com/p/7276646936" target="_blank" rel="noopener">원소 연구센터 (중국)</a>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var CAP300 = [0,5,20,35,60,90,120,160,200,250,300];
+  var CAP50  = [0,5,10,15,20,25,30,35,40,45,50];
+  var SAVE_KEY = "tw:damage:v2";
+  var MODE_KEY = "tw:damage:mode";
+  var form = document.getElementById("calcForm");
+
+  function $(id){ return document.getElementById(id); }
+  function num(id){
+    var v = parseFloat($(id).value);
+    return isFinite(v) ? v : 0;
+  }
+  function clampi(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+  // 전문 강화 누적 효과 (중국권 표 기준, 추정)
+  function specBonus(lv){
+    var troop = 0, all = 0, dmg = 0, march = 0;
+    if (lv >= 1) troop += 8;
+    if (lv >= 3) troop += 8;
+    if (lv >= 5) all += 8;
+    for (var i = 6; i <= 9; i++) if (lv >= i) troop += 5;
+    for (var j = 11; j <= 14; j++) if (lv >= j) troop += 5;
+    if (lv >= 15){ all += 15; dmg += 5; }
+    if (lv >= 16) troop += 5;
+    if (lv >= 17) march += 2;
+    if (lv >= 19) troop += 20;
+    if (lv >= 20) dmg += 10;
+    return { troop: troop, all: all, dmg: dmg, march: march };
+  }
+
+  function readState(){
+    return {
+      baseAtk: Math.max(1, num("baseAtk")),
+      units: Math.max(1, num("units")),
+      turns: Math.max(1, num("turns")),
+      baseCritMult: Math.max(1, num("baseCritMult")),
+      atkGeneral: Math.max(0, num("atkGeneral")),
+      atkWAR: Math.max(0, num("atkWAR")),
+      atkPartsExtra: Math.max(0, num("atkPartsExtra")),
+      atkOther: Math.max(0, num("atkOther")),
+      counterAtk: Math.max(0, num("counterAtk")),
+      specModuleAtk: Math.max(0, num("specModuleAtk")),
+      partsWeapon: clampi(parseInt($("partsWeapon").value, 10) || 0, 0, 10),
+      specLevel: clampi(parseInt($("specLevel").value, 10) || 0, 0, 20),
+      specAuto: $("specAuto").checked,
+      partsDmg: clampi(parseInt($("partsDmg").value, 10) || 0, 0, 10),
+      dmgOther: Math.max(0, num("dmgOther")),
+      skillAtk: Math.max(0, num("skillAtk")),
+      skillEff: Math.max(0, num("skillEff")),
+      baseCritRate: clampi(num("baseCritRate"), 0, 100),
+      partsAim: clampi(parseInt($("partsAim").value, 10) || 0, 0, 10),
+      baseCritDmg: Math.max(0, num("baseCritDmg")),
+      partsCritDmg: clampi(parseInt($("partsCritDmg").value, 10) || 0, 0, 10),
+      elementProcs: clampi(num("elementProcs"), 0, 5),
+      elementMult: Math.max(0, num("elementMult")),
+      elementAmp: Math.max(0, num("elementAmp")),
+      expBasePct: Math.max(0, num("expBasePct")),
+      elementOn: $("elementOn").checked,
+      enemyDef: Math.max(0, num("enemyDef")),
+      enemyDmgRed: Math.max(0, num("enemyDmgRed")),
+      ironWall: clampi(num("ironWall"), 0, 100),
+      enemyCounterDef: Math.max(0, num("enemyCounterDef")),
+      vuln: Math.max(0, num("vuln")),
+      skillCoef: Math.max(0, num("skillCoef")),
+      missLoss: clampi(num("missLoss"), 0, 100),
+      hiddenDef: num("hiddenDef"),
+      hiddenDmg: num("hiddenDmg"),
+      wParts: Math.max(0, num("wParts")),
+      wSpec: Math.max(0, num("wSpec")),
+      wWAR: Math.max(0, num("wWAR"))
+    };
+  }
+
+  function calc(s){
+    var pAtk = CAP300[s.partsWeapon];
+    var pDmg = CAP50[s.partsDmg];
+    var pAim = CAP50[s.partsAim];
+    var pCrit = CAP50[s.partsCritDmg];
+    var sp = s.specAuto ? specBonus(s.specLevel) : { troop:0, all:0, dmg:0, march:0 };
+
+    var atkSum = s.atkGeneral
+               + pAtk * s.wParts
+               + s.atkPartsExtra * s.wParts
+               + sp.troop * s.wSpec
+               + sp.all
+               + s.atkWAR * s.wWAR
+               + s.atkOther
+               + s.counterAtk
+               + s.specModuleAtk;
+
+    var A = 1 + atkSum / 100;
+    var G = 1 + (pDmg + sp.dmg + s.dmgOther) / 100;
+    var H = 1 + (s.skillAtk / 100) * (1 + s.skillEff / 100);
+
+    var critRate = clampi(s.baseCritRate + pAim, 0, 100);
+    var critMult = s.baseCritMult + (s.baseCritDmg + pCrit) / 100;
+    var C = 1 + (critRate / 100) * Math.max(0, critMult - 1);
+
+    var Fdef = Math.max(0.05, 1 + (s.enemyDef + s.hiddenDef) / 100);
+    var Fdmg = Math.max(0.05, 1 + (s.enemyDmgRed + s.hiddenDmg) / 100);
+    var Fcnt = Math.max(0.05, 1 + s.enemyCounterDef / 100);
+    var K = (1 + s.vuln / 100) * s.skillCoef * (1 - s.missLoss / 100);
+    var iron = 1 - s.ironWall / 100;
+
+    var common = s.baseAtk * s.units * A * K * C * G / Fdef / Fdmg / Fcnt * iron;
+    var perTurn = common * H;
+    var normalTotal = perTurn * s.turns;
+
+    var expEach = (s.elementMult / 100) * s.baseAtk * s.units * A
+                * (1 + s.elementAmp / 100) * K * C * G
+                / Fdef / Fdmg / Fcnt * iron * (s.expBasePct / 100);
+    var elementTotal = s.elementOn ? s.elementProcs * expEach : 0;
+    var total = normalTotal + elementTotal;
+
+    return {
+      A:A, G:G, H:H, C:C, critRate:critRate, critMult:critMult,
+      Fdef:Fdef, Fdmg:Fdmg, Fcnt:Fcnt, K:K, atkSum:atkSum,
+      pAtk:pAtk, pDmg:pDmg, pAim:pAim, pCrit:pCrit, spec:sp,
+      perTurn:perTurn, normalTotal:normalTotal,
+      expEach:expEach, elementTotal:elementTotal, total:total
+    };
+  }
+
+  function fmt(n){
+    if (!isFinite(n)) return "—";
+    var abs = Math.abs(n);
+    var units = [[1e20,"해"],[1e16,"경"],[1e12,"조"],[1e8,"억"],[1e4,"만"]];
+    for (var i = 0; i < units.length; i++){
+      if (abs >= units[i][0]){
+        var v = n / units[i][0];
+        var str = v.toFixed(2).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1");
+        return str + units[i][1];
+      }
+    }
+    return Math.round(n).toLocaleString("ko-KR");
+  }
+  function pct(n){
+    if (!isFinite(n)) return "—";
+    return (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
+  }
+  function share(n,t){
+    if (!t) return 0;
+    return n / t * 100;
+  }
+
+  function renderHidden(s){
+    var el = $("hiddenList");
+    if (!el) return;
+    el.innerHTML =
+      "<li>영웅 스킬 공격 <b>" + s.skillAtk + "%</b> · 효과 <b>" + s.skillEff + "%</b></li>" +
+      "<li>상대 방어 <b>" + s.enemyDef + "%</b> · 피해 감소 <b>" + s.enemyDmgRed + "%</b> · 철벽 <b>" + s.ironWall + "%</b></li>" +
+      "<li>취약 <b>" + s.vuln + "%</b> · 회피 딜로스 <b>" + s.missLoss + "%</b> · 스킬 계수 <b>" + s.skillCoef + "</b></li>" +
+      "<li>가중치: 부품 ×" + s.wParts + " · 전문 ×" + s.wSpec + " · 영웅 WAR ×" + s.wWAR + "</li>";
+  }
+
+  function render(s){
+    var r = calc(s);
+
+    $("kTotal").textContent = fmt(r.total);
+    $("kTotalHint").textContent = "일반 " + fmt(r.normalTotal) + " + 원소 " + fmt(r.elementTotal);
+    $("kTurn").textContent = fmt(r.perTurn);
+    $("kTurnHint").textContent = "일반 공격 기준 · 치명률 " + r.critRate.toFixed(0) + "% · 기대 배율 " + r.C.toFixed(2) + "×";
+
+    var sh = share(r.elementTotal, r.total);
+    $("kElemShare").textContent = sh.toFixed(1) + "%";
+    $("kElemHint").textContent = s.elementOn ? ("폭발 " + s.elementProcs + "회 · " + fmt(r.elementTotal)) : "폭발 꺼짐";
+
+    $("segNormal").style.width = (100 - sh).toFixed(2) + "%";
+    $("segElement").style.width = sh.toFixed(2) + "%";
+    $("legNormal").textContent = (100 - sh).toFixed(1) + "%";
+    $("legElement").textContent = sh.toFixed(1) + "%";
+    $("legNormalAbs").textContent = fmt(r.normalTotal);
+    $("legElementAbs").textContent = fmt(r.elementTotal);
+    $("compNote").textContent = s.elementOn ? "일반 + 원소 폭발 기준" : "일반 공격만 (원소 폭발 꺼짐)";
+    $("baseAtkHuman").textContent = "= " + fmt(s.baseAtk) + " (1유닛) · 80레벨 실측 6.5억";
+
+    $("atkBlockLine").innerHTML =
+      "유효 공격 합계 <b>" + r.atkSum.toFixed(1) + "%</b> → A <b>" + r.A.toFixed(3) + "×</b>" +
+      " · 부품 " + r.pAtk + "%×" + s.wParts +
+      " · 전문(병종/전체) " + r.spec.troop + "%/" + r.spec.all + "% + 모듈 " + s.specModuleAtk + "%";
+    $("dmgBlockLine").innerHTML =
+      "데미지 증가 합계 <b>" + ((r.G - 1) * 100).toFixed(1) + "%</b> → G <b>" + r.G.toFixed(3) + "×</b>" +
+      " (부품 " + r.pDmg + "%, 전문 " + r.spec.dmg + "%, 기타 " + s.dmgOther + "%)";
+    $("heroBlockLine").innerHTML = "H <b>" + r.H.toFixed(3) + "×</b>";
+    $("critLine").innerHTML =
+      "치명률 <b>" + r.critRate.toFixed(0) + "%</b> · 치명 배율 <b>" + r.critMult.toFixed(2) + "×</b>" +
+      " · 기대값 <b>" + r.C.toFixed(3) + "×</b>";
+    $("elemLine").innerHTML =
+      "폭발 1회 <b>" + fmt(r.expEach) + "</b> · " + s.elementProcs + "회 합계 <b>" + fmt(r.elementTotal) + "</b>";
+
+    $("blockLine").innerHTML =
+      "A <b>" + r.A.toFixed(2) + "×</b> · H <b>" + r.H.toFixed(2) + "×</b> · G <b>" + r.G.toFixed(2) + "×</b>" +
+      " · C <b>" + r.C.toFixed(2) + "×</b> · 방어 분모 <b>" + r.Fdef.toFixed(2) + "×</b> · 감면 분모 <b>" + r.Fdmg.toFixed(2) + "×</b>";
+    if ($("blockLine2")){
+      $("blockLine2").innerHTML =
+        "방어 분모 <b>" + r.Fdef.toFixed(2) + "×</b> · 감면 분모 <b>" + r.Fdmg.toFixed(2) + "×</b>" +
+        " · 상성 방어 <b>" + r.Fcnt.toFixed(2) + "×</b>";
+    }
+
+    renderHidden(s);
+    renderEff(s, r);
+  }
+
+  function renderEff(s, base){
+    var rows = [
+      { label:"일반 공격 +10%p", sub:"장식·연구·스킨", apply:function(x){ x.atkGeneral += 10; } },
+      { label:"부품 무기강화 +1레벨", sub:function(){
+          var n = Math.min(10, s.partsWeapon + 1);
+          return s.partsWeapon >= 10 ? "이미 Lv10 (상한)" : ("Lv" + s.partsWeapon + "→" + n + " · +" + (CAP300[n]-CAP300[s.partsWeapon]) + "%");
+        }, apply:function(x){ x.partsWeapon = Math.min(10, x.partsWeapon + 1); } },
+      { label:"전문 강화 +1레벨", sub:function(){
+          if (s.specLevel >= 20) return "이미 Lv20 (상한)";
+          if (!s.specAuto) return "자동 반영이 꺼져 있음";
+          var a = specBonus(s.specLevel), b = specBonus(Math.min(20, s.specLevel + 1));
+          var d = (b.troop - a.troop) + (b.all - a.all);
+          var dd = b.dmg - a.dmg;
+          return "Lv" + s.specLevel + "→" + (s.specLevel + 1) + " · 공격 +" + d + "%p, 증뎀 +" + dd + "%p";
+        }, apply:function(x){ x.specLevel = Math.min(20, x.specLevel + 1); } },
+      { label:"영웅 WAR 공격 +10%p", sub:"×1.3 가중", apply:function(x){ x.atkWAR += 10; } },
+      { label:"데미지 증가 +10%p", sub:"곱연산 G", apply:function(x){ x.dmgOther += 10; } },
+      { label:"영웅 스킬 공격 +10%p", sub:"별도 곱연산 H", apply:function(x){ x.skillAtk += 10; } },
+      { label:"치명타 확률 +10%p", sub:function(){
+          return (s.baseCritRate + CAP50[s.partsAim] >= 100) ? "상한" : ("현재 " + Math.min(100, s.baseCritRate + CAP50[s.partsAim]) + "%");
+        }, apply:function(x){ x.baseCritRate += 10; } },
+      { label:"치명타 피해 +10%p", sub:"배율 +0.10", apply:function(x){ x.baseCritDmg += 10; } },
+      { label:"출전 수 +10", sub:function(){ return "현재 " + s.units + " → " + (s.units + 10); },
+        apply:function(x){ x.units += 10; } },
+      { label:"원소 폭발 +1회", sub:function(){ return s.elementProcs >= 5 ? "이미 5회 (상한)" : ("현재 " + s.elementProcs + "회"); },
+        apply:function(x){ x.elementProcs = Math.min(5, x.elementProcs + 1); } },
+      { label:"원소 피해 +10%p", sub:"폭발 피해", apply:function(x){ x.elementAmp += 10; } },
+      { label:"상성 공격 +10%p", sub:"공격 블록 합산", apply:function(x){ x.counterAtk += 10; } },
+      { label:"상대 방어력 −10%p", sub:"상대 조건 · 분모 감소", enemy:true, apply:function(x){ x.enemyDef = Math.max(0, x.enemyDef - 10); } },
+      { label:"상대 피해 감소 −10%p", sub:"상대 조건 · 분모 감소", enemy:true, apply:function(x){ x.enemyDmgRed = Math.max(0, x.enemyDmgRed - 10); } }
+    ];
+
+    var out = [];
+    rows.forEach(function(row){
+      var x = Object.assign({}, s);
+      row.apply(x);
+      var nr = calc(x);
+      var gain = base.total > 0 ? (nr.total / base.total - 1) * 100 : 0;
+      var abs = nr.total - base.total;
+      out.push({ label:row.label, sub: typeof row.sub === "function" ? row.sub() : row.sub,
+                 gain: gain, abs: abs, enemy: !!row.enemy });
+    });
+    out.sort(function(a,b){ return b.gain - a.gain; });
+
+    var max = Math.max.apply(null, out.map(function(r){ return Math.max(0, r.gain); }));
+    var html = "";
+    var recRank = 0;
+    out.forEach(function(r, i){
+      var w = max > 0 ? Math.max(0, r.gain) / max * 100 : 0;
+      var isRec = !r.enemy && r.gain > 0.01 && recRank < 3;
+      if (isRec) recRank++;
+      var rec = isRec ? '<span class="rec">추천</span>' : "";
+      html += '<div class="effrow" title="' + r.label + ' → 총 피해 ' + fmt(r.abs) + ' 증가">' +
+        '<div class="efflabel">' + r.label + rec + (r.sub ? '<small>' + r.sub + '</small>' : '') + '</div>' +
+        '<div class="efftrack"><div class="efffill" style="width:' + w.toFixed(1) + '%"></div></div>' +
+        '<div class="effval' + (r.gain <= 0.01 ? ' dim' : '') + '">' + (r.gain <= 0.01 ? '—' : pct(r.gain)) + '</div>' +
+        '</div>';
+    });
+    $("effList").innerHTML = html;
+
+    var top = out.filter(function(r){ return !r.enemy && r.gain > 0.01; }).slice(0,3);
+    if (top.length){
+      $("topRecLabel").textContent = top[0].label;
+      $("topRecGain").textContent = pct(top[0].gain) + " · +" + fmt(top[0].abs);
+      $("effSummary").innerHTML = "지금 수치에서는 " + top.map(function(r){
+        return "<b>" + r.label + "</b> (" + pct(r.gain) + ")";
+      }).join(" → ") + " 순서로 효율이 좋습니다.";
+    } else {
+      $("topRecLabel").textContent = "—";
+      $("topRecGain").textContent = "입력값을 채우면 표시됩니다.";
+      $("effSummary").textContent = "입력값을 채우면 업그레이드 효율이 표시됩니다.";
+    }
+  }
+
+  // 전문 강화 표
+  (function(){
+    var tb = $("specTable");
+    var html = "";
+    for (var lv = 1; lv <= 20; lv++){
+      var b = specBonus(lv);
+      var eff = "";
+      if (lv === 1) eff = "병종 공격 +8%";
+      else if (lv === 2) eff = "병종 체력 +8%";
+      else if (lv === 3) eff = "병종 공격 +8%";
+      else if (lv === 4) eff = "병종 체력 +8%";
+      else if (lv === 5) eff = "전체 공격/체력 +8%";
+      else if (lv === 6 || lv === 7 || lv === 8 || lv === 9) eff = "병종 공격/체력 +5%";
+      else if (lv === 10) eff = "전체 체력 +15%, 감면 +5%";
+      else if (lv >= 11 && lv <= 14) eff = "병종 공격/체력 +5%";
+      else if (lv === 15) eff = "전체 공격 +15%, 증뎀 +5%";
+      else if (lv === 16) eff = "병종 공격/체력 +5%";
+      else if (lv === 17) eff = "출전 +2";
+      else if (lv === 18) eff = "행군 +2%, 채집 +5%";
+      else if (lv === 19) eff = "병종 공격/체력 +20%";
+      else if (lv === 20) eff = "병종 증뎀/감면 +10%";
+      html += "<tr><td><b>" + lv + "</b></td><td>" + eff + "</td><td>" + b.troop + "%</td><td>" + b.all + "%</td><td>" + b.dmg + "%</td></tr>";
+    }
+    tb.innerHTML = html;
+  })();
+
+  // 저장 / 복원
+  function fields(){
+    return form.querySelectorAll("input,select");
+  }
+  function save(){
+    var o = {};
+    fields().forEach(function(el){
+      if (!el.id) return;
+      o[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch(e){}
+  }
+  function restore(){
+    var raw;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch(e){ return; }
+    if (!raw) return;
+    try {
+      var o = JSON.parse(raw);
+      fields().forEach(function(el){
+        if (!el.id || !(el.id in o)) return;
+        if (el.type === "checkbox") el.checked = !!o[el.id];
+        else el.value = o[el.id];
+      });
+    } catch(e){}
+  }
+
+  function update(){
+    var s = readState();
+    render(s);
+    save();
+  }
+
+  function setMode(mode, silent){
+    var detail = mode === "detail";
+    document.body.classList.toggle("detail", detail);
+    $("modeSimple").classList.toggle("on", !detail);
+    $("modeDetail").classList.toggle("on", detail);
+    try { localStorage.setItem(MODE_KEY, detail ? "detail" : "simple"); } catch(e){}
+    if (!silent) update();
+  }
+
+  $("modeSimple").addEventListener("click", function(){ setMode("simple"); });
+  $("modeDetail").addEventListener("click", function(){ setMode("detail"); });
+  $("goDetail").addEventListener("click", function(){ setMode("detail"); });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function(btn){
+    btn.addEventListener("click", function(){
+      var preset = btn.getAttribute("data-preset");
+      if (preset === "boss"){
+        $("elementOn").checked = true;
+        $("elementProcs").value = 5;
+      } else if (preset === "pvp"){
+        $("elementOn").checked = false;
+        $("elementProcs").value = 0;
+      }
+      update();
+    });
+  });
+
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+
+  $("resetBtn").addEventListener("click", function(){
+    try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+    form.reset();
+    update();
+  });
+
+  // 모바일에서는 추천 카드를 '2. 공격력' 바로 아래로 옮긴다.
+  var mqMobile = window.matchMedia("(max-width: 900px)");
+  function placeEff(){
+    var card = document.querySelector(".eff-card");
+    var slot = $("effSlot");
+    var side = document.querySelector(".side");
+    if (!card || !slot || !side) return;
+    if (mqMobile.matches){
+      if (card.parentNode !== slot) slot.appendChild(card);
+    } else {
+      if (card.parentNode !== side) side.insertBefore(card, side.firstChild);
+    }
+  }
+  if (mqMobile.addEventListener) mqMobile.addEventListener("change", placeEff);
+  else if (mqMobile.addListener) mqMobile.addListener(placeEff);
+  placeEff();
+
+  var savedMode = "simple";
+  try { savedMode = localStorage.getItem(MODE_KEY) || "simple"; } catch(e){}
+  setMode(savedMode, true);
+  restore();
+  update();
+})();
+</script>
+</body>
+</html>
