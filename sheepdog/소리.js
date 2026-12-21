@@ -3,9 +3,12 @@
 // 새 파일(친구 I): 호루라기 늑대 코인 뼈다귀 뽑기 별
 const 소리 = {
   ctx:null, 캐시:{}, 배경:null, 배경이름:"",
+  // ★ v5.68 소리/ 에 진짜 있는 효과음만. 호루라기·늑대·코인·뼈다귀·뽑기·별·해금·낑·긁기 는 파일이 없어 WebAudio 임시음. 파일 넣으면 여기 이름 추가
+  있는파일: new Set(["누름","들임","양","이김","짐","짖기","짖기_보더콜리","짖기_코기","짖기_골든리트리버","짖기_진도견","짖기_삽살개","짖기_저먼셰퍼드"]),
   켜기() { if (!소리.ctx) { try { 소리.ctx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } if (소리.ctx && 소리.ctx.state==="suspended") 소리.ctx.resume(); },
   파일(이름) {
     if (소리.캐시[이름] !== undefined) return 소리.캐시[이름];
+    if (!소리.있는파일.has(이름)) return (소리.캐시[이름] = null);   // ★ v5.68 없는 파일은 안 부른다(404) → 임시음
     const a = new Audio("소리/"+이름+".mp3"); a.preload="auto";
     a.addEventListener("error", ()=>{ 소리.캐시[이름]=null; });
     소리.캐시[이름] = a; return a;

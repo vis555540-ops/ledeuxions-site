@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="아이콘.png">
 <style>
-  @font-face { font-family:'DungGeunMo'; src:url('글꼴/DungGeunMo.woff2') format('woff2'); font-display:swap; }
+  /* ★ v5.68 글꼴/DungGeunMo.woff2 는 한 번도 올라온 적 없음(404) → @font-face 뺌. 글자는 'DungGeunMo','Galmuri' 가 깔린 기기만 그 글꼴, 아니면 monospace */
   html,body { margin:0; padding:0; background:#1c2540; height:100%; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; }
   #판 { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
   canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
@@ -25,16 +25,16 @@
 <video id="인트로" playsinline preload="none"></video>
 <!-- 🚨 파일 이름이 한글이면 Cloudflare 의 캐시 규칙(_headers 의 *.js)이 안 걸린다.
      그래서 주소 뒤에 판 번호를 붙여 캐시를 넘긴다. 코드를 고치면 이 v= 를 같이 올릴 것. -->
-<script src="자료.js?v=5.67"></script>
-<script src="문구.js?v=5.67"></script>
-<script src="저장.js?v=5.67"></script>
-<script src="소리.js?v=5.67"></script>
-<script src="광고.js?v=5.67"></script>
-<script src="그림.js?v=5.67"></script>
-<script src="규칙_생성기.js?v=5.67"></script>
-<script src="게임.js?v=5.67"></script>
-<script src="화면.js?v=5.67"></script>
-<script src="이사.js?v=5.67"></script>
+<script src="자료.js?v=5.68"></script>
+<script src="문구.js?v=5.68"></script>
+<script src="저장.js?v=5.68"></script>
+<script src="소리.js?v=5.68"></script>
+<script src="광고.js?v=5.68"></script>
+<script src="그림.js?v=5.68"></script>
+<script src="규칙_생성기.js?v=5.68"></script>
+<script src="게임.js?v=5.68"></script>
+<script src="화면.js?v=5.68"></script>
+<script src="이사.js?v=5.68"></script>
 <script>
 (function(){
   const 캔버스=document.getElementById("캔버스"); let 배율=1;
