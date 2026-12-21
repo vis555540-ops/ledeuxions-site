@@ -17,7 +17,9 @@ const 이사 = {
   기간(){ return 저장.오늘() < 이사.마감; },
   // 제목 화면 메뉴에 보일까
   메뉴보임(){ if (!이사.기간()) return false; if (!이사.새앱) return true; return !이사.설치().이사옴; },
-  메뉴글(){ return 이사.새앱 ? "📦 이사 코드 넣기" : "📦 새 앱으로 이사"; },
+  메뉴글(){ return 이사.새앱 ? 이사.말("이사_메뉴_넣기") : 이사.말("이사_메뉴_이사"); },
+  // ★ v5.67 영어 모드에서도 한글로 나오던 것 → 문구.js. {n} 자리는 값으로 바꾼다
+  말(키, n){ let t; try { t = 글(키); } catch (e) { t = 키; } return n === undefined ? t : t.replace("{n}", n); },
   메뉴(){ 이사.새앱 ? 이사.넣기창(false) : 이사.받기창(); },
 
   // index.html 에서 저장.불러오기() 바로 뒤에 부른다
@@ -47,32 +49,32 @@ const 이사 = {
   // ── 옛 쪽: 이사 코드 받기
   받기창(살짝){
     const 창 = 이사.창();
-    창.안.innerHTML = `<div class="이사-제목">📦 새 앱으로 이사 준비</div>
-      <p>양몰이 앱이 새 판으로 바뀌어요. 새 앱은 저장 자리가 달라서,<br><b>이사 코드</b>를 받아 두면 강아지랑 진행이 그대로 와요.</p>
-      <button class="이사-큰" data-k="받기">이사 코드 받기</button>
-      <button class="이사-작" data-k="닫기">${살짝 ? "나중에 (제목 화면 📦 메뉴)" : "닫기"}</button>`;
+    창.안.innerHTML = `<div class="이사-제목">${이사.말("이사_받기_제목")}</div>
+      <p>${이사.말("이사_받기_설명")}</p>
+      <button class="이사-큰" data-k="받기">${이사.말("이사_코드받기")}</button>
+      <button class="이사-작" data-k="닫기">${살짝 ? 이사.말("이사_나중에") : 이사.말("닫기")}</button>`;
     창.안.onclick = async (e) => {
       const k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return;
       if (k === "닫기") return 창.닫기();
-      if (k === "복사") { 이사.복사(창.안.querySelector(".이사-코드").textContent); e.target.textContent = "복사됨 ✓"; return; }
+      if (k === "복사") { 이사.복사(창.안.querySelector(".이사-코드").textContent); e.target.textContent = 이사.말("이사_복사됨"); return; }
       if (k !== "받기") return;
-      e.target.disabled = true; e.target.textContent = "맡기는 중…";
+      e.target.disabled = true; e.target.textContent = 이사.말("이사_맡기는중");
       try {
         저장.하기();
         const r = await fetch(이사.주소, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ save: 저장.자료 }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.code) throw new Error(j.error || r.status);
         try { localStorage.setItem("양몰이_이사코드", JSON.stringify({ 코드: j.code, 날: 저장.오늘() })); } catch (e2) {}
-        창.안.innerHTML = `<div class="이사-제목">📦 이사 코드</div>
+        창.안.innerHTML = `<div class="이사-제목">${이사.말("이사_코드제목")}</div>
           <div class="이사-코드">${j.code}</div>
-          <button class="이사-큰" data-k="복사">코드 복사</button>
-          <p>새 앱 첫 화면에서 이 코드를 넣으면<br><b>강아지랑 진행이 그대로 와요.</b> 🐕</p>
-          <p class="이사-흐림">옮길 강아지: ${이사.개이름들(저장.자료).join(", ")}<br>코드는 30일 동안 써요. 코드 받은 뒤에 한 놀이는 안 옮겨지니, 새 앱 받기 바로 전에 받는 게 좋아요. 다시 받아도 돼요.</p>
-          <button class="이사-작" data-k="닫기">닫기</button>`;
+          <button class="이사-큰" data-k="복사">${이사.말("이사_코드복사")}</button>
+          <p>${이사.말("이사_코드안내")}</p>
+          <p class="이사-흐림">${이사.말("이사_옮길개")}${이사.개이름들(저장.자료).join(", ")}<br>${이사.말("이사_코드주의")}</p>
+          <button class="이사-작" data-k="닫기">${이사.말("닫기")}</button>`;
       } catch (err) {
-        e.target.disabled = false; e.target.textContent = "다시 해 보기";
+        e.target.disabled = false; e.target.textContent = 이사.말("이사_다시해보기");
         const p = 창.안.querySelector(".이사-오류") || 창.안.appendChild(Object.assign(document.createElement("p"), { className: "이사-오류" }));
-        p.textContent = "인터넷이 안 되거나 잠깐 막혔어요. 조금 뒤에 다시 눌러 주세요.";
+        p.textContent = 이사.말("이사_인터넷오류");
       }
     };
   },
@@ -80,14 +82,14 @@ const 이사 = {
   // ── 새 쪽: 이사 코드 넣기. 처음이면(첫 켬) 「처음 시작」 도 있다
   넣기창(처음){
     const 창 = 이사.창();
-    창.안.innerHTML = `<div class="이사-제목">${처음 ? "🐑 옛날 양몰이에서 이사 오셨나요?" : "📦 이사 코드 넣기"}</div>
-      <p>옛 앱(또는 크롬)에서 받은 <b>이사 코드 6글자</b>를 넣으면 강아지랑 진행이 그대로 와요.</p>
-      ${처음 ? "" : `<p class="이사-오류">지금 진행은 옮겨 온 것으로 바뀌어요.</p>`}
-      <input class="이사-칸" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: K7M2QX">
-      <button class="이사-큰" data-k="넣기">이사 코드 넣기</button>
-      <p class="이사-흐림">코드가 없으면: 크롬에서 <b>ledeuxions.com/sheepdog</b> 을 열고 「📦 새 앱으로 이사」 를 누르세요.</p>
-      <button class="이사-작" data-k="크롬">크롬에서 옛 진행 열기</button>
-      <button class="이사-작" data-k="${처음 ? "처음" : "닫기"}">${처음 ? "처음 시작 (🦴" + (이사.감사선물 + 이사.보상) + " 선물)" : "닫기"}</button>`;
+    창.안.innerHTML = `<div class="이사-제목">${처음 ? 이사.말("이사_넣기_처음제목") : 이사.말("이사_넣기_제목")}</div>
+      <p>${이사.말("이사_넣기_설명")}</p>
+      ${처음 ? "" : `<p class="이사-오류">${이사.말("이사_넣기_덮어씀")}</p>`}
+      <input class="이사-칸" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${이사.말("이사_예시")}">
+      <button class="이사-큰" data-k="넣기">${이사.말("이사_넣기_제목").replace(/^📦 /, "")}</button>
+      <p class="이사-흐림">${이사.말("이사_코드없으면")}</p>
+      <button class="이사-작" data-k="크롬">${이사.말("이사_크롬열기")}</button>
+      <button class="이사-작" data-k="${처음 ? "처음" : "닫기"}">${처음 ? 이사.말("이사_처음시작", 이사.감사선물 + 이사.보상) : 이사.말("닫기")}</button>`;
     const 칸 = 창.안.querySelector(".이사-칸");
     칸.addEventListener("input", () => { 칸.value = 칸.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
     칸.addEventListener("keydown", e => { if (e.key === "Enter") 창.안.querySelector('[data-k="넣기"]').click(); });
@@ -99,18 +101,18 @@ const 이사 = {
       if (k !== "넣기") return;
       const 코드 = 칸.value.trim().toUpperCase();
       const 오류 = (말) => { const p = 창.안.querySelector(".이사-알림") || 칸.insertAdjacentElement("afterend", Object.assign(document.createElement("p"), { className: "이사-오류 이사-알림" })); p.textContent = 말; };
-      if (!/^[A-Z0-9]{6}$/.test(코드)) return 오류("코드는 6글자예요.");
-      e.target.disabled = true; e.target.textContent = "가져오는 중…";
+      if (!/^[A-Z0-9]{6}$/.test(코드)) return 오류(이사.말("이사_6글자"));
+      e.target.disabled = true; e.target.textContent = 이사.말("이사_가져오는중");
       try {
         const r = await fetch(이사.주소 + "/" + 코드);
         const j = await r.json().catch(() => ({}));
-        if (r.status === 404) throw new Error("코드를 못 찾았어요. 글자를 다시 봐 주세요.");
-        if (r.status === 410) throw new Error("이미 쓴 코드예요. 옛 앱에서 새로 받아 주세요.");
-        if (!r.ok || !j.save || !Array.isArray(j.save.개) || !j.save.개.length) throw new Error("코드를 열 수 없어요. 조금 뒤에 다시 해 주세요.");
+        if (r.status === 404) throw new Error(이사.말("이사_못찾음"));
+        if (r.status === 410) throw new Error(이사.말("이사_이미씀"));
+        if (!r.ok || !j.save || !Array.isArray(j.save.개) || !j.save.개.length) throw new Error(이사.말("이사_못열음"));
         이사.옮기기(j.save, 코드);
       } catch (err) {
-        e.target.disabled = false; e.target.textContent = "이사 코드 넣기";
-        오류(err && err.message && !/fetch|network/i.test(err.message) ? err.message : "인터넷이 안 되나 봐요. 연결하고 다시 눌러 주세요.");
+        e.target.disabled = false; e.target.textContent = 이사.말("이사_넣기_제목").replace(/^📦 /, "");
+        오류(err && err.message && !/fetch|network/i.test(err.message) ? err.message : 이사.말("이사_오프라인"));
       }
     };
   },
@@ -138,14 +140,14 @@ const 이사 = {
   확인창(말){
     const 창 = 이사.창();
     창.안.innerHTML = 말.종류 === "옮김"
-      ? `<div class="이사-제목">강아지 확인됨 🐕</div>
-         <p><b>${(말.개 || []).join(", ")}</b><br>이사 끝! 진행이 그대로 왔어요.</p>
-         ${말.선물 ? `<p>🎁 업데이트 감사 선물<br><b>뼈다귀 🦴${말.선물}</b></p>` : ""}
-         <button class="이사-큰" data-k="닫기">좋아요</button>`
-      : `<div class="이사-제목">🎁 업데이트 감사 선물</div>
-         <p>뼈다귀 <b>🦴${말.선물}</b> 드려요.<br>뽑기로 새 친구를 데려와요! 🐕</p>
-         <p class="이사-흐림">옛 진행 코드가 생기면 제목 화면 「📦 이사 코드 넣기」 에서 넣을 수 있어요.</p>
-         <button class="이사-큰" data-k="닫기">좋아요</button>`;
+      ? `<div class="이사-제목">${이사.말("이사_확인됨")}</div>
+         <p><b>${(말.개 || []).join(", ")}</b><br>${이사.말("이사_끝")}</p>
+         ${말.선물 ? `<p>${이사.말("이사_감사선물")}<br><b>${이사.말("뼈다귀")} 🦴${말.선물}</b></p>` : ""}
+         <button class="이사-큰" data-k="닫기">${이사.말("이사_좋아요")}</button>`
+      : `<div class="이사-제목">${이사.말("이사_감사선물")}</div>
+         <p>${이사.말("이사_선물설명", 말.선물)}</p>
+         <p class="이사-흐림">${이사.말("이사_나중코드")}</p>
+         <button class="이사-큰" data-k="닫기">${이사.말("이사_좋아요")}</button>`;
     창.안.onclick = (e) => { if (e.target && e.target.dataset && e.target.dataset.k === "닫기") 창.닫기(); };
   },
 

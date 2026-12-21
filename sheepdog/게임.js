@@ -494,8 +494,11 @@ const 게임 = {
     if (게임.경고) { const k=게임.경고; k.t -= 1/60; if (k.t<=0) 게임.경고=null;                     // ★ 나타날 때 가장자리 빨간 테 + ⚠ 조심!
       else if (Math.floor(k.t*5)%2) { const 위=게임.밭위, 아래=게임.우리위, 빨="rgba(255,60,60,0.55)";
         그림.네모(0,위,폭,4,빨); 그림.네모(0,위,4,아래-위,빨); 그림.네모(폭-4,위,4,아래-위,빨);
-        const gx = Math.max(34, Math.min(폭-34, k.x));
-        그림.글자테두리("⚠ "+글(k.종류==="여우"?"여우_조심":"늑대_조심"), gx, 위+30, 9, "#ff6060", "center"); } }
+        // ★ v5.67 글자 폭을 재서 화면 안에 가둔다 (영어 「⚠ Watch out! Wolf!」 가 길어서 34px 고정으로는 가장자리에서 잘렸다)
+        const 말="⚠ "+글(k.종류==="여우"?"여우_조심":"늑대_조심");
+        c.font="bold 9px 'DungGeunMo','Galmuri','NeoDunggeunmo',monospace"; const 반=Math.ceil(c.measureText(말).width/2)+3;   // +3 = 테두리(3px)·여백
+        const gx = 반*2 >= 폭-12 ? 폭/2 : Math.max(6+반, Math.min(폭-6-반, k.x));
+        그림.글자테두리(말, gx, 위+30, 9, "#ff6060", "center"); } }
     c.restore();
     // HUD
     그림.네모(0,0,폭,게임.HUD높이,"rgba(10,14,30,0.85)");
