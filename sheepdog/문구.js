@@ -73,7 +73,7 @@ const 문구 = {
   대회:{ko:"대회",en:"Trial"}, 대회_설명:{ko:"양을 자리에 맞춰 세우세요",en:"Line the sheep up on the marks"}, 대회_요령:{ko:"천천히 다가가면 양이 따라 움직여요|멈추면 양도 멈춰요",en:"Walk in slowly and the sheep move ahead|Stop and they stop too"},
   대회_성공:{ko:"모양 완성!",en:"Shape complete!"}, 대회_점수:{ko:"점수",en:"Score"}, 대회_상대:{ko:"목장주 기록",en:"Rancher's record"},
   대회_이김:{ko:"이겼어요!",en:"You win!"}, 대회_짐:{ko:"아깝다",en:"So close"}, 대회_최고:{ko:"내 최고",en:"Best"},
-  대회_잠김:{ko:"30탄을 깨면 열려요",en:"Clear stage 30 to unlock"},
+  대회_잠김:{ko:"10탄을 깨면 열려요",en:"Clear stage 10 to unlock"},
   훈장:{ko:"훈장",en:"Medals"}, 목욕:{ko:"목욕",en:"Bath"}, 목욕시킴:{ko:"뽀송뽀송해졌어요",en:"All dry and fluffy"},
   성격:{ko:"성격",en:"Personality"},
   성격_활발:{ko:"활발",en:"Lively"}, 성격_겁많음:{ko:"겁많음",en:"Timid"}, 성격_느긋:{ko:"느긋",en:"Easy-going"},
