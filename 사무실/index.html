@@ -1778,6 +1778,8 @@ let 주인열쇠=null;
 (function(){ let h=location.hash; try{ h=decodeURIComponent(h); }catch(_){}
   const m=h.match(/주인=([A-Za-z0-9]+)/); if(m){ 저장소쓰기("office_owner",m[1]); history.replaceState(null,"",location.pathname+location.search); }
   주인열쇠=저장소읽기("office_owner"); })();
+// 주인이 들어오면 문 앞이 아니라 바로 대표 자리에 앉는다 (형 12/31 「네 부탁드립니다」)
+setTimeout(()=>{ try{ if(주인열쇠&&주인석&&!나.앉음&&!자리찼나(주인석)) 앉기(주인석); }catch(_){} },400);
 const 채팅이름=document.getElementById("채팅이름"), 채팅보내기=document.getElementById("채팅보내기");
 const 챗={끝:null,본:new Set(),내것:new Set(),미읽음:0,시한:0,보내는중:false,마지막보냄:0};
 if(주인열쇠){ 채팅이름.hidden=true; 채팅입력.placeholder="👑 LeDeuxions 로 말하기"; } else 채팅이름.value=저장소읽기("사무실.이름")||"";
