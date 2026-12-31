@@ -1769,6 +1769,11 @@ document.getElementById("입장방").addEventListener("keydown",e=>{ if(e.key===
 document.getElementById("입장이름").addEventListener("keydown",e=>{ if(e.key==="Enter") 입장확인(); });
 function 입장완료(){ 버튼.입장.disabled=false; 버튼갱신(); 갱신상태(); 채팅알림("입장했습니다. 마이크는 아래 버튼으로 켭니다."); }
 function 입장실패(){ 버튼.입장.disabled=false; if(통신.peer){ try{통신.peer.destroy();}catch(_){} 통신.peer=null; } 버튼갱신(); }
+// 들어오면 입장 버튼 없이 바로 같은 방 사람들과 보이게 (형 12/31 「입장버튼 안 눌러도 바로 보이게」). 마이크·화면은 그대로 직접 켬
+setTimeout(()=>{ try{ if(통신.peer) return;
+  const 이름=(주인열쇠?"LeDeuxions":(저장소읽기("사무실.이름")||"손님")).slice(0,16);
+  const 방=방코드정리(매개.get("방")||매개.get("room")||저장소읽기("사무실.방")||설정.방기본);
+  버튼.입장.disabled=true; 입장(이름,방); }catch(_){} },900);
 버튼.마이크.addEventListener("click",마이크토글);
 버튼.화면.addEventListener("click",화면토글);
 버튼.나가기.addEventListener("click",나가기);
