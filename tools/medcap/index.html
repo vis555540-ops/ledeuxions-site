@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FAF9F5">
+<title>본인부담상한제 병원비 환급 체크기 | LeDeuxions</title>
+<meta name="description" content="1년 동안 낸 병원비(건강보험 본인부담금)가 본인부담상한액을 넘었는지, 얼마쯤 돌려받을 수 있는지 어림해 봅니다. 보건복지부 공식 표 기준. 입력한 내용은 어디에도 보내지 않습니다.">
+<link rel="canonical" href="https://ledeuxions.com/tools/medcap/">
+<style>
+  :root {
+    --bg: #FAF9F5; --card: #FFFFFF; --ink: #1F1E1B; --ink2: #45433D; --muted: #5E5B53;
+    --line: #CFCBC0; --accent: #1F4E79; --accent-bg: #E8EEF5; --warn-bg: #FFF6DB; --ok-bg: #EAF4EA;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 20px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 1.55rem; line-height: 1.35; margin: 8px 0 6px; }
+  h2 { font-size: 1.3rem; line-height: 1.4; margin: 0 0 12px; }
+  h3 { font-size: 1.1rem; margin: 20px 0 6px; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--ink2); }
+  .safe { font-size: 0.9rem; color: var(--muted); border-left: 4px solid var(--line); padding-left: 10px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); padding: 20px 18px; margin: 16px 0; }
+  .step-no { font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .hint { font-size: 0.92rem; color: var(--muted); }
+  .choices { display: grid; gap: 10px; margin: 12px 0; }
+  .choices.two { grid-template-columns: 1fr 1fr; }
+  button, .btn {
+    font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    min-height: 56px; padding: 10px 14px; border-radius: 12px;
+    border: 2px solid var(--ink2); background: var(--card); color: var(--ink); text-align: left;
+  }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid #F2B705; outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); border-width: 3px; }
+  button[aria-pressed="true"]::before { content: "✔ "; }
+  .nav { display: flex; gap: 10px; margin-top: 16px; }
+  .nav button { flex: 1; text-align: center; }
+  .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .primary:disabled { background: #8A8A8A; border-color: #8A8A8A; cursor: not-allowed; }
+  .in-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  input[type="text"] {
+    font: inherit; font-size: 1.4rem; font-weight: 700; width: 100%; min-height: 60px;
+    padding: 8px 12px; border: 2px solid var(--ink2); border-radius: 12px; background: #fff; color: var(--ink);
+  }
+  .unit { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+  .echo { font-size: 1rem; color: var(--ink2); min-height: 1.7em; }
+  .err { font-weight: 700; color: #8B1A1A; }
+  .err::before { content: "⚠️ "; }
+  .grid10 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .grid10 button { text-align: center; }
+  .box { border-radius: 12px; padding: 14px 14px; margin: 12px 0; border: 2px solid var(--line); }
+  .box.warn { background: var(--warn-bg); border-color: #B58A00; }
+  .box.ok { background: var(--ok-bg); border-color: #3C7A3C; }
+  .box.info { background: var(--accent-bg); border-color: var(--accent); }
+  .big { font-size: 1.35rem; font-weight: 800; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { background: #F1EFE8; }
+  td.num { text-align: right; white-space: nowrap; }
+  ul, ol { padding-left: 1.3em; margin: 0 0 12px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  details { margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; min-height: 44px; padding: 8px 0; }
+  .hidden { display: none !important; }
+  footer { max-width: 680px; margin: 0 auto; padding: 16px; font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); }
+  .src small { display: block; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+  @media (min-width: 700px) {
+    body { font-size: 21px; }
+    .grid10 { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>본인부담상한제<br>병원비 환급 체크기</h1>
+  <p class="lead">1년 동안 낸 병원비가 정해진 금액(상한액)을 넘으면, 넘은 돈을 건강보험공단이 돌려줘요. 얼마쯤인지 어림해 봐요.</p>
+  <p class="safe">🔒 적은 내용은 이 화면 안에서만 계산해요. 어디에도 보내지 않아요.<br>ℹ️ 참고용이에요. 실제 금액은 국민건강보험공단이 정해요.</p>
+
+  <!-- 0. 연도 -->
+  <section class="card" id="s0" aria-labelledby="h0">
+    <div class="step-no">질문 1 / 4</div>
+    <h2 id="h0">어느 해 병원비를 볼까요?</h2>
+    <p class="hint">병원비는 다음 해 8월 말쯤 공단이 계산해서 돌려줘요.</p>
+    <div class="choices" role="group" aria-label="연도 고르기">
+      <button type="button" data-year="2026">2026년 병원비<br><span class="hint">작년 · 2027년 8월 말쯤 계산 예정</span></button>
+      <button type="button" data-year="2025">2025년 병원비<br><span class="hint">2026년 8월 말에 계산 끝남 · 안내문 나감</span></button>
+      <button type="button" data-year="2024">2024년 병원비<br><span class="hint">2025년 8월 말에 계산 끝남</span></button>
+    </div>
+    <div class="nav"><button type="button" class="primary" id="n0" disabled>다음 ▶</button></div>
+  </section>
+
+  <!-- 1. 금액 -->
+  <section class="card hidden" id="s1" aria-labelledby="h1q">
+    <div class="step-no">질문 2 / 4</div>
+    <h2 id="h1q"><span class="yr">2026</span>년에 병원·약국에서 낸 돈은 모두 얼마예요?</h2>
+    <p>한 사람 것만 적어요.</p>
+    <p class="hint">영수증의 <b>「급여」 칸 → 「본인부담금」</b>만 더해요.<br><b>비급여</b>(건강보험 안 되는 것)는 빼요.<br>아래 🚫 항목은 빼요. 정확한 합계는 1577-1000이나 건강보험25시에서 물어볼 수 있어요.</p>
+    <label for="amt" class="hint">만 원 단위로 적어요. (예: 350만 원이면 <b>350</b>)</label>
+    <div class="in-row">
+      <input type="text" id="amt" inputmode="decimal" autocomplete="off" placeholder="예: 350">
+      <span class="unit">만 원</span>
+    </div>
+    <div class="echo" id="amtEcho" aria-live="polite"></div>
+    <div class="nav">
+      <button type="button" data-back="0">◀ 이전</button>
+      <button type="button" class="primary" id="n1" disabled>다음 ▶</button>
+    </div>
+  </section>
+
+  <!-- 2. 소득 구간 -->
+  <section class="card hidden" id="s2" aria-labelledby="h2q">
+    <div class="step-no">질문 3 / 4</div>
+    <h2 id="h2q">소득 구간(분위)을 아세요?</h2>
+    <p class="hint">구간은 <b>건강보험료</b>로 정해져요. 1분위가 보험료가 가장 적은 쪽이에요. 정확한 구간은 공단이 정해요.</p>
+    <div class="grid10" role="group" aria-label="소득 구간 고르기" id="grpBtns"></div>
+    <div class="choices">
+      <button type="button" data-grp="help">💬 모르겠어요 — 건강보험료로 찾아볼게요</button>
+      <button type="button" data-grp="unk">❓ 모르겠어요 — 모든 경우를 보여 주세요</button>
+    </div>
+
+    <div id="helper" class="box info hidden">
+      <p><b>건강보험료로 어림하기</b></p>
+      <p class="hint" id="helperNote"></p>
+      <p>어떤 보험료를 내세요?</p>
+      <div class="choices two" role="group" aria-label="가입 종류">
+        <button type="button" data-kind="jik">직장인<br><span class="hint">월급에서 떼요</span></button>
+        <button type="button" data-kind="jiy">지역<br><span class="hint">고지서로 내요</span></button>
+      </div>
+      <p class="hint">직장인: 월급명세서의 <b>건강보험료(내 몫)</b>. 회사가 내는 몫은 빼요.<br>지역: 집 전체 고지서의 <b>건강보험료</b>.<br>가족 밑에 올라 있으면(피부양자): 그 가족의 보험료로 봐요.<br>월급 외 소득으로 내는 보험료(소득월액보험료)가 있으면 더해요.<br>장기요양보험료는 빼요.<br>명세서 금액과 공단이 확정한 금액은 다를 수 있어요.</p>
+      <label for="prem" class="hint">한 달 평균 얼마예요? (원 단위, 예: 95000)</label>
+      <div class="in-row">
+        <input type="text" id="prem" inputmode="numeric" autocomplete="off" placeholder="예: 95000">
+        <span class="unit">원</span>
+      </div>
+      <div class="echo" id="premEcho" aria-live="polite"></div>
+    </div>
+
+    <div class="nav">
+      <button type="button" data-back="1">◀ 이전</button>
+      <button type="button" class="primary" id="n2" disabled>다음 ▶</button>
+    </div>
+  </section>
+
+  <!-- 3. 요양병원 -->
+  <section class="card hidden" id="s3" aria-labelledby="h3q">
+    <div class="step-no">질문 4 / 4</div>
+    <h2 id="h3q"><span class="yr">2026</span>년에 <b>요양병원</b>에 120일 넘게 입원했어요?</h2>
+    <p class="hint">요양병원에 120일 넘게 입원하면 상한액이 더 높아요.</p>
+    <div class="choices" role="group" aria-label="요양병원 120일">
+      <button type="button" data-nh="no">아니요</button>
+      <button type="button" data-nh="yes">네, 120일 넘었어요</button>
+      <button type="button" data-nh="unk">모르겠어요</button>
+    </div>
+    <div class="nav">
+      <button type="button" data-back="2">◀ 이전</button>
+      <button type="button" class="primary" id="n3" disabled>결과 보기 ▶</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card hidden" id="s4" aria-labelledby="h4q" tabindex="-1">
+    <h2 id="h4q">결과 (어림)</h2>
+    <div id="result" aria-live="polite"></div>
+
+    <h3>📌 이제 할 일</h3>
+    <div id="todo"></div>
+    <ol>
+      <li><b>전화</b>: 국민건강보험공단 <a href="tel:15771000">1577-1000</a></li>
+      <li><b>인터넷</b>: 공단 누리집 <b>www.nhis.or.kr</b> → 민원신청 → 미지급금 통합조회 및 신청 → 본인부담상한액 초과금 신청</li>
+      <li><b>앱</b>: 「건강보험25시」 앱 (예전 이름 「The건강보험」)</li>
+      <li><b>직접 가기</b>: 가까운 공단 지사. 팩스·우편도 돼요.</li>
+      <li><b>지급동의계좌</b>: 내 이름 계좌를 미리 등록하면, 다음부터는 신청 안 해도 자동으로 들어와요. 1577-1000에서 등록해요.</li>
+    </ol>
+    <div class="box warn">
+      <p>⚠️ <b>이런 건 조심해요</b></p>
+      <ul>
+        <li>공단은 안내문을 보내요. 네이버·PASS·카카오톡 전자문서로 먼저 오고, 안 보면 우편으로 와요.</li>
+        <li>돈은 <b>내 이름 계좌</b>로만 받아요. 공단은 돈을 먼저 내라고 하지 않아요. 이상하면 1577-1000에 직접 전화해요.</li>
+        <li>보험료가 밀려 있으면, 그만큼 빼고 줄 수 있어요. (2026년 10월 8일부터)</li>
+        <li>법(국민건강보험법 제91조)에 「3년 동안 안 쓰면 없어지는 권리」가 있어요. 이 돈이 거기에 들어가는지, 언제부터 세는지는 공단에 물어보세요. 안내문을 받으면 미루지 말고 신청해요.</li>
+      </ul>
+    </div>
+    <div class="nav">
+      <button type="button" data-back="3">◀ 이전</button>
+      <button type="button" id="again">↺ 처음부터</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="hx">
+    <h2 id="hx">🚫 상한제에 안 들어가는 돈</h2>
+    <p>아래 돈은 더하지 않아요. (공식 안내 그대로)</p>
+    <ul>
+      <li><b>비급여</b> (건강보험이 안 되는 것. 예: 보험 안 되는 MRI)</li>
+      <li><b>선별급여</b> 본인부담금</li>
+      <li><b>전액본인부담</b> (100% 내가 내는 것)</li>
+      <li><b>상급병실</b>: 2·3인실 입원료, 병실 차액</li>
+      <li><b>임플란트</b>, <b>추나요법(한방)</b>의 본인부담금</li>
+      <li>상급종합병원(큰 대학병원)에서 가벼운 병으로 받은 외래 진료</li>
+      <li>응급실에 가벼운 증상·비응급으로 가서 90%를 낸 경우</li>
+      <li>1년에 외래를 365회 넘게 다녀서(2024년 7월 진료부터) 90%를 낸 부분. ※ 2027년 진료부터는 300회</li>
+      <li>보험료를 안 내고 있던 동안 받은 진료</li>
+    </ul>
+    <p class="hint">의료급여(1종·2종)를 받는 분은 다른 제도예요. 이 계산기는 건강보험 가입자용이에요.</p>
+  </section>
+
+  <section class="card" aria-labelledby="hy">
+    <h2 id="hy">🏥 병원에서 바로 빼 주는 경우 (사전급여)</h2>
+    <p>한 병원에서 1년 동안 낸 돈이 <b>가장 높은 상한액</b>(<span id="preY">2026</span>년 <span id="preA">843만 원</span>)을 넘으면, 넘는 돈은 병원이 나에게 받지 않고 공단에 청구해요.</p>
+    <p class="hint">요양병원은 2020년부터 여기서 빠졌어요. 요양병원은 나중에 돌려받아요(사후환급).</p>
+  </section>
+
+  <section class="card src" id="sources" aria-labelledby="hs">
+    <h2 id="hs">📚 출처</h2>
+    <p>숫자는 모두 정부 공식 자료에서 가져왔어요. (2027년 1월 1일 확인)</p>
+    <table>
+      <caption class="hint" style="text-align:left">본인부담상한액 (만 원) · ( ) = 요양병원 120일 넘게 입원</caption>
+      <thead><tr><th>구간</th><th>2024년</th><th>2025년</th><th>2026년</th></tr></thead>
+      <tbody id="srcTable"></tbody>
+    </table>
+    <ul>
+      <li>보건복지부 보도자료 (2026.8.31.) 「의료비 부담 완화 위해 226만 명에게 본인부담상한액 초과금 3조 760억 원 환급」 — 2014~2026년 상한액 표, 2025년 보험료 기준표, 신청 방법
+        <small>https://www.mohw.go.kr/board.es?mid=a10503010100&amp;bid=0027&amp;act=view&amp;list_no=1491727</small></li>
+      <li>보건복지부 보도자료 (2025.8.28.) 「2024년도 진료비 중 본인부담금 2.8조 원 환급」 — 2024·2025년 표, 2024년 보험료 기준표
+        <small>https://www.mohw.go.kr/board.es?mid=a10503010100&amp;bid=0027&amp;act=view&amp;list_no=1487258</small></li>
+      <li>국민건강보험공단 「본인부담액상한제」 안내 — 빠지는 돈, 사전급여·사후환급, 신청 경로
+        <small>https://www.nhis.or.kr/static/html/wbma/c/wbmac0209.html</small></li>
+      <li>보건복지부 고시 「본인부담상한액 기준보험료의 산정기준 등에 관한 고시」(제2025-90호) — 보험료를 어떻게 보는지
+        <small>https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=81</small></li>
+      <li>국민건강보험법 제91조(시효)
+        <small>https://www.nhis.or.kr/lm/lmxsrv/law/joHistoryContent.do?SEQ=27&amp;SEQ_CONTENTS=3819013</small></li>
+    </ul>
+    <p class="hint">2026년 병원비용 <b>보험료 기준표</b>는 아직 나오지 않았어요(보통 다음 해 8월에 나와요). 그래서 2026년은 2025년 표로 어림해요.<br>2027년 상한액은 아직 발표되지 않았어요.</p>
+  </section>
+</main>
+<footer>
+  LeDeuxions 도구 · <a href="#sources">출처</a> · 광고·추적 없음 · 참고용 (실제 금액은 국민건강보험공단이 정해요)
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // 본인부담상한액 (만 원). 출처: 보건복지부 보도자료 2026.8.31. 붙임1 (2025.8.28. 자료와 2024·2025 일치)
+  var GROUPS = ["1분위", "2~3분위", "4~5분위", "6~7분위", "8분위", "9분위", "10분위"];
+  var CAP = {
+    2024: { gen: [87, 108, 167, 313, 428, 514, 808], nh: [138, 174, 235, 388, 557, 669, 1050] },
+    2025: { gen: [89, 110, 170, 320, 437, 525, 826], nh: [141, 178, 240, 396, 569, 684, 1074] },
+    2026: { gen: [90, 112, 173, 326, 446, 536, 843], nh: [143, 181, 245, 404, 580, 698, 1096] }
+  };
+  // 월별 기준보험료 (원, 각 구간의 윗선 '이하'). 1분위 ≤ [0], 2~3분위 ≤ [1] ... 9분위 ≤ [5], 10분위 > [5]
+  var PREM = {
+    2024: { jik: [57070, 83570, 110680, 159250, 200730, 273380], jiy: [13850, 19780, 31030, 89500, 134440, 209970] },
+    2025: { jik: [57790, 86290, 114100, 163860, 206620, 282570], jiy: [13850, 19780, 34520, 93970, 135360, 217540] }
+  };
+  // 경계에서 이 비율 안이면 옆 구간도 함께 보여줌: 2026년(2025년 표로 어림) 12%, 2024·2025년(공식 표) 3%
+  function nearOf(y) { return y === 2026 ? 0.12 : 0.03; }
+
+  var st = { year: null, amt: null, grp: null, grpRange: null, grpNote: "", kind: null, prem: null, nh: null };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function won(man) { return Math.round(man * 10000).toLocaleString("ko-KR") + "원"; }
+  function man(m) {
+    if (m > 0 && m < 1) return Math.round(m * 10000).toLocaleString("ko-KR") + "원";
+    var r = Math.round(m * 10) / 10;
+    return r.toLocaleString("ko-KR") + "만 원";
+  }
+  function parseNum(s) {
+    s = String(s).replace(/[,\s원만]/g, "");
+    if (s === "" || !/^\d+(\.\d+)?$/.test(s)) return null;
+    return parseFloat(s);
+  }
+
+  // 출처 표
+  (function () {
+    var rows = "";
+    for (var i = 0; i < 7; i++) {
+      rows += "<tr><th>" + GROUPS[i] + "</th>";
+      [2024, 2025, 2026].forEach(function (y) {
+        rows += '<td class="num">' + CAP[y].gen[i].toLocaleString("ko-KR") + "<br>(" + CAP[y].nh[i].toLocaleString("ko-KR") + ")</td>";
+      });
+      rows += "</tr>";
+    }
+    $("srcTable").innerHTML = rows;
+  })();
+
+  // 구간 버튼
+  (function () {
+    var h = "";
+    GROUPS.forEach(function (g, i) { h += '<button type="button" data-grp="' + i + '">' + g + "</button>"; });
+    $("grpBtns").innerHTML = h;
+  })();
+
+  function show(n) {
+    for (var i = 0; i <= 4; i++) $("s" + i).classList.toggle("hidden", i !== n);
+    var el = $("s" + n);
+    el.scrollIntoView({ block: "start" });
+    if (n === 4) el.focus({ preventScroll: true });
+  }
+  function press(groupSel, btn) {
+    document.querySelectorAll(groupSel).forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+  }
+
+  // 질문 1
+  document.querySelectorAll("[data-year]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      st.year = +b.dataset.year; press("[data-year]", b); $("n0").disabled = false;
+      document.querySelectorAll(".yr").forEach(function (e) { e.textContent = st.year; });
+      $("preY").textContent = st.year; $("preA").textContent = man(CAP[st.year].gen[6]);
+      if (st.grp === "help") updatePrem();
+    });
+  });
+  $("n0").addEventListener("click", function () { show(1); $("amt").focus(); });
+
+  // 질문 2
+  $("amt").addEventListener("input", function () {
+    var v = parseNum(this.value);
+    if (this.value.trim() === "") { st.amt = null; $("amtEcho").textContent = ""; }
+    else if (v === null) { st.amt = null; $("amtEcho").innerHTML = '<span class="err">숫자만 적어 주세요.</span>'; }
+    else if (v > 100000) { st.amt = null; $("amtEcho").innerHTML = '<span class="err">너무 커요. 만 원 단위가 맞는지 봐 주세요.</span>'; }
+    else { st.amt = v; $("amtEcho").textContent = "= " + won(v) + (v >= 10000 ? " (1억 원 넘음 — 맞는지 한 번 더 봐 주세요)" : ""); }
+    $("n1").disabled = st.amt === null;
+  });
+  $("n1").addEventListener("click", function () { show(2); });
+
+  // 질문 3
+  function grpReady() {
+    var ok = st.grp !== null && st.grp !== "help";
+    if (st.grp === "help") ok = st.grpRange !== null;
+    $("n2").disabled = !ok;
+  }
+  document.querySelectorAll("[data-grp]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var g = b.dataset.grp;
+      press("[data-grp]", b);
+      $("helper").classList.toggle("hidden", g !== "help");
+      if (g === "help") { st.grp = "help"; updatePrem(); }
+      else if (g === "unk") { st.grp = "unk"; st.grpRange = [0, 6]; st.grpNote = "구간을 몰라서 모든 구간을 보여 드려요."; }
+      else { st.grp = +g; st.grpRange = [+g, +g]; st.grpNote = ""; }
+      grpReady();
+    });
+  });
+  document.querySelectorAll("[data-kind]").forEach(function (b) {
+    b.addEventListener("click", function () { st.kind = b.dataset.kind; press("[data-kind]", b); updatePrem(); });
+  });
+  $("prem").addEventListener("input", updatePrem);
+
+  function bracketOf(p, th) {
+    for (var i = 0; i < th.length; i++) if (p <= th[i]) return i;
+    return 6;
+  }
+  function updatePrem() {
+    var tableYear = st.year === 2026 ? 2025 : st.year;
+    $("helperNote").textContent = st.year === 2026
+      ? "2026년 병원비용 보험료 기준표는 아직 안 나왔어요. 2025년 표로 어림해요. 경계 근처면 옆 구간도 같이 보여 드려요."
+      : st.year + "년 공식 보험료 기준표로 찾아요. (1년 평균 보험료 기준) 경계에서 3% 안이면 옆 구간도 같이 보여 드려요.";
+    st.grpRange = null;
+    var raw = $("prem").value, p = parseNum(raw);
+    if (raw.trim() === "") { $("premEcho").textContent = ""; grpReady(); return; }
+    if (p === null) { $("premEcho").innerHTML = '<span class="err">숫자만 적어 주세요.</span>'; grpReady(); return; }
+    if (!st.kind) { $("premEcho").innerHTML = '<span class="err">위에서 직장인·지역을 먼저 골라 주세요.</span>'; grpReady(); return; }
+    if (p > 0 && p < 1000) { $("premEcho").innerHTML = '<span class="err">원 단위로 적어 주세요. (예: 9만 5천 원 → 95000)</span>'; grpReady(); return; }
+    var th = PREM[tableYear][st.kind];
+    var b = bracketOf(p, th), lo = b, hi = b;
+    var near = nearOf(st.year);
+    if (b > 0 && p <= th[b - 1] * (1 + near)) lo = b - 1;
+    if (b < 6 && p >= th[b] * (1 - near)) hi = b + 1;
+    st.grpRange = [lo, hi];
+    st.grpNote = (lo === hi ? "보험료로 어림한 구간: " + GROUPS[lo] : "보험료로 어림한 구간: " + GROUPS[lo] + " ~ " + GROUPS[hi] + " (경계 근처)") +
+      (st.year === 2026 ? " · 2025년 표 기준 어림" : " · " + tableYear + "년 표 기준");
+    $("premEcho").textContent = p.toLocaleString("ko-KR") + "원 → " + (lo === hi ? GROUPS[lo] : GROUPS[lo] + " ~ " + GROUPS[hi]) + "쯤이에요.";
+    grpReady();
+  }
+  $("n2").addEventListener("click", function () { show(3); });
+
+  // 질문 4
+  document.querySelectorAll("[data-nh]").forEach(function (b) {
+    b.addEventListener("click", function () { st.nh = b.dataset.nh; press("[data-nh]", b); $("n3").disabled = false; });
+  });
+  $("n3").addEventListener("click", function () { render(); show(4); });
+
+  document.querySelectorAll("[data-back]").forEach(function (b) {
+    b.addEventListener("click", function () { show(+b.dataset.back); });
+  });
+  $("again").addEventListener("click", function () { location.reload(); });
+
+  // 결과
+  function render() {
+    var y = st.year, paid = st.amt, lo = st.grpRange[0], hi = st.grpRange[1];
+    var kinds = st.nh === "yes" ? ["nh"] : st.nh === "no" ? ["gen"] : ["gen", "nh"];
+    var cases = [];
+    kinds.forEach(function (k) {
+      for (var i = lo; i <= hi; i++) {
+        var cap = CAP[y][k][i];
+        cases.push({ g: GROUPS[i], k: k, cap: cap, over: Math.max(0, paid - cap) });
+      }
+    });
+    var overs = cases.map(function (c) { return c.over; });
+    var minO = Math.min.apply(null, overs), maxO = Math.max.apply(null, overs);
+    var h = "";
+    h += '<p class="hint">' + y + "년 병원비 " + man(paid) + (paid % 1 ? " (" + won(paid) + ")" : "") + " · " +
+      (st.grpNote || GROUPS[lo]) + " · 요양병원 120일 초과: " + ({ yes: "네", no: "아니요", unk: "모름" })[st.nh] + "</p>";
+
+    if (cases.length === 1) {
+      var c = cases[0];
+      if (c.over > 0) {
+        h += '<div class="box ok"><p class="big">✅ 상한액을 넘었어요</p>' +
+          "<p>상한 약 <b>" + man(c.cap) + "</b> → 넘은 금액 약 <b>" + man(c.over) + "</b>" + (c.over >= 1 ? "(" + won(c.over) + ")" : "") + "</p>" +
+          "<p>이만큼 <b>돌려받을 수 있을 수도 있어요.</b></p></div>";
+      } else {
+        h += '<div class="box"><p class="big">➖ 상한액을 넘지 않았어요</p>' +
+          "<p>상한 약 <b>" + man(c.cap) + "</b>이에요. 낸 돈 " + man(paid) + "이 상한과 같거나 적어서, 이 계산으로는 돌려받을 돈이 없어요.</p>" +
+          (c.cap - paid > 0 ? "<p class=\"hint\">상한까지 " + man(c.cap - paid) + " 남았어요.</p>" : "") + "</div>";
+      }
+    } else {
+      if (maxO === 0) {
+        h += '<div class="box"><p class="big">➖ 어느 경우든 상한액을 넘지 않았어요</p><p>이 계산으로는 돌려받을 돈이 없어요.</p></div>';
+      } else {
+        h += '<div class="box ok"><p class="big">🔎 경우에 따라 달라요</p>' +
+          "<p>넘은 금액 약 <b>" + (minO === 0 ? "0원(없음)" : man(minO)) + " ~ " + man(maxO) + "</b></p>" +
+          "<p>이만큼 <b>돌려받을 수 있을 수도 있어요.</b> 내 구간은 공단에 물어보면 알 수 있어요.</p></div>";
+      }
+      h += '<table><thead><tr><th>구간</th><th>상한 (만 원)</th><th>넘은 금액</th></tr></thead><tbody>';
+      cases.forEach(function (c) {
+        h += "<tr><td>" + c.g + (c.k === "nh" ? "<br><span class=\"hint\">요양병원 120일 초과</span>" : "") + "</td>" +
+          '<td class="num">' + c.cap.toLocaleString("ko-KR") + "</td>" +
+          '<td class="num">' + (c.over > 0 ? "✅ 약 " + man(c.over) : "➖ 없음") + "</td></tr>";
+      });
+      h += "</tbody></table>";
+    }
+    h += '<div class="box warn"><p>ℹ️ <b>참고용 어림이에요.</b> 실제 구간과 금액은 국민건강보험공단이 정해요. 빠지는 돈(아래 🚫)이 섞여 있으면 금액이 달라져요. 영수증에서 실제로 낸 돈만 적으면 돼요. 병원이 공단에 바로 청구해 내가 안 낸 돈은 넣지 마세요.</p></div>';
+    $("result").innerHTML = h;
+
+    var t = "";
+    if (y === 2026) {
+      t = "<p>2026년 병원비는 <b>2027년 8월 말쯤</b> 공단이 계산해요. 돌려받을 돈이 있으면 공단이 안내문을 보내요. 그때 신청하면 돼요.</p>" +
+        "<p class=\"hint\">구간이 정해지기 전이라도, 1년 동안 낸 돈이 " + man(CAP[y].nh[6]) + "(" + y + "년 최고 상한액)을 넘으면, 공단이 넘은 돈을 매달 계산해 먼저 줘요.</p>";
+    } else {
+      t = "<p>" + y + "년 병원비는 <b>" + (y + 1) + "년 8월 말</b>에 계산이 끝났어요. 안내문을 받았는데 신청을 안 했거나, 못 받았다면 지금 확인해 보세요.</p>";
+    }
+    $("todo").innerHTML = t;
+  }
+})();
+</script>
+</body>
+</html>
