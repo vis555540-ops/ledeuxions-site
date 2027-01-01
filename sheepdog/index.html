@@ -2,87 +2,44 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>양몰이 새판</title>
+<link rel="manifest" href="manifest-saepan.webmanifest">
 <meta name="theme-color" content="#1c2540">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>양몰이 · Sheepdog — 달빛목장</title>
-<link rel="canonical" href="https://ledeuxions.com/sheepdog/">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="아이콘.png">
+<link rel="icon" href="icons/아이콘_192.png">
 <style>
-  /* ★ v5.68 글꼴/DungGeunMo.woff2 는 한 번도 올라온 적 없음(404) → @font-face 뺌. 글자는 'DungGeunMo','Galmuri' 가 깔린 기기만 그 글꼴, 아니면 monospace */
-  html,body { margin:0; padding:0; background:#1c2540; height:100%; overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none; }
-  #판 { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
-  canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
-  #인트로 { display:none; position:fixed; inset:0; width:100%; height:100%; object-fit:cover; background:#1c2540; z-index:10; }
+  html,body{margin:0;padding:0;height:100%;background:#1b2420;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:auto;display:block}
+  #nameBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:#fff8e8;border:2px solid #c9a983;border-radius:16px;padding:16px 18px;text-align:center;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#3a2a1e;box-shadow:0 6px 18px rgba(40,24,10,0.35);width:250px}
+  #nameBox p{margin:0 0 12px;font-size:18px;font-weight:700}
+  #nameIn{font-size:20px;width:180px;padding:8px 10px;border:2px solid #c9a983;border-radius:12px;background:#fffdf6;outline-color:#e0a458;text-align:center;font-family:inherit}
+  #nameOk{margin-top:12px;min-height:44px;font-size:18px;font-weight:700;padding:8px 28px;border:1.5px solid rgba(110,70,30,0.35);border-radius:14px;background:linear-gradient(#fff0b8,#ffe08a 60%);color:#3a2a1e;font-family:inherit;box-shadow:0 3px 0 #d0a85a,0 5px 10px rgba(40,24,10,0.25);transition:transform .08s}
+  #nameOk:active{transform:scale(0.96)}
+  .btn{position:absolute;left:50%;transform:translateX(-50%);display:none;min-height:44px;font-size:18px;font-weight:700;padding:10px 26px;border:1.5px solid rgba(110,70,30,0.35);border-radius:14px;background:linear-gradient(#fff0b8,#ffe08a 60%);color:#3a2a1e;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 3px 0 #d0a85a,0 5px 10px rgba(40,24,10,0.25);white-space:nowrap;transition:transform .08s}
+  .btn:active{transform:translateX(-50%) scale(0.96)}
 </style>
-<!-- 광고 스크립트는 광고.js 가 스스로 붙인다(광고_설정.승인됨 또는 ?adtest=1 일 때만). 막혀도 게임은 그대로. -->
 </head>
 <body>
-<div id="판"><canvas id="캔버스"></canvas></div>
-<!-- 앱 켤 때 한 번 도는 인트로. 소리 때문에 반드시 탭(사용자 손짓) 뒤에 튼다. -->
-<video id="인트로" playsinline preload="none"></video>
-<!-- 🚨 파일 이름이 한글이면 Cloudflare 의 캐시 규칙(_headers 의 *.js)이 안 걸린다.
-     그래서 주소 뒤에 판 번호를 붙여 캐시를 넘긴다. 코드를 고치면 이 v= 를 같이 올릴 것. -->
-<script src="자료.js?v=5.70"></script>
-<script src="문구.js?v=5.70"></script>
-<script src="저장.js?v=5.70"></script>
-<script src="소리.js?v=5.70"></script>
-<script src="광고.js?v=5.70"></script>
-<script src="그림.js?v=5.70"></script>
-<script src="규칙_생성기.js?v=5.70"></script>
-<script src="게임.js?v=5.70"></script>
-<script src="화면.js?v=5.70"></script>
-<script src="이사.js?v=5.70"></script>
-<script>
-(function(){
-  const 캔버스=document.getElementById("캔버스"); let 배율=1;
-  function 크기(){ const dpr=Math.min(3,window.devicePixelRatio||1); 배율=Math.min(window.innerWidth/폭, window.innerHeight/높이); 캔버스.width=폭*dpr; 캔버스.height=높이*dpr; 캔버스.style.width=(폭*배율)+"px"; 캔버스.style.height=(높이*배율)+"px"; const c=캔버스.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0); c.imageSmoothingEnabled=false; }
-  window.addEventListener("resize",크기);
-  저장.불러오기(); 저장.주인장열기(); 그림.시작(캔버스); 크기();
-  try { 이사.시작(); } catch(e) {}   // ★ v5.61 새 앱 이사 코드
-
-  // 인트로 영상. 못 받거나 못 틀면 조용히 건너뛴다 — 영상 때문에 게임이 막히면 안 된다.
-  let 인트로도는중 = false;
-  window.인트로재생 = function(끝나면){
-    if (인트로도는중) return;            // 두 번 부르면 첫 번째가 error 로 죽는다
-    인트로도는중 = true;
-    const v = document.getElementById("인트로");
-    let 끝남 = false;
-    const 마침 = () => { if (끝남) return; 끝남 = true; 인트로도는중 = false;
-      try { v.pause(); } catch(e){}
-      v.style.display = "none"; v.removeAttribute("src"); v.load();
-      끝나면(); };
-    v.addEventListener("ended", 마침, {once:true});
-    v.addEventListener("error", 마침, {once:true});
-    v.addEventListener("pointerdown", 마침);
-    v.src = "영상/인트로.mp4"; v.style.display = "block"; v.muted = false;
-    const p = v.play();
-    if (p && p.catch) p.catch(() => { v.muted = true; const q = v.play(); if (q && q.catch) q.catch(마침); });
-    setTimeout(() => { if (!끝남 && v.readyState === 0) 마침(); }, 5000);
-  };
-  function 좌표(e){ const r=캔버스.getBoundingClientRect(); const p=e.touches?e.touches[0]||e.changedTouches[0]:e; return { x:(p.clientX-r.left)/배율, y:(p.clientY-r.top)/배율 }; }
-  // ★ 2026-10-23 손가락마다 따로 센다 — 조이스틱을 누른 채 다른 손가락으로 짖기를 눌러도 섞이지 않게. 4번째 인자 = 손가락 번호
-  const 누름=new Set();
-  function 터치(종류,e){ e.preventDefault(); const {x,y}=좌표(e); if (팝업터치(종류,x,y)) return; if (현재화면&&현재화면.터치) 현재화면.터치(종류,x,y,e.pointerId); }
-  캔버스.addEventListener("pointerdown",e=>{ 누름.add(e.pointerId); 캔버스.setPointerCapture(e.pointerId); 터치("내림",e); });
-  캔버스.addEventListener("pointermove",e=>{ if (누름.has(e.pointerId)) 터치("이동",e); });
-  캔버스.addEventListener("pointerup",e=>{ 누름.delete(e.pointerId); 터치("올림",e); });
-  캔버스.addEventListener("pointercancel",e=>{ 누름.delete(e.pointerId); 터치("올림",e); });
-  캔버스.addEventListener("contextmenu",e=>e.preventDefault());
-  document.addEventListener("visibilitychange",()=>{ if (document.hidden) { if (현재코드==="S6") { 게임.정지=true; 전환("S7"); } 소리.배경음_멈춤(); } else 소리.배경음_재개(); });
-  let 이전=performance.now();
-  function 루프(now){ const dt=Math.min(0.05,(now-이전)/1000); 이전=now; 화면시간+=dt;
-    if (현재화면&&현재화면.갱신) 현재화면.갱신(dt);
-    if (typeof 놀이시간갱신==="function") 놀이시간갱신(dt);
-    if (현재화면&&현재화면.그림) 현재화면.그림();
-    팝업그림();
-    if (알림글) { 알림글.t-=dt; if (알림글.t<=0) 알림글=null; else { 그림.판(15,340,150,22); 그림.글자(알림글.글,90,347,8,색.글어둠,"center",true); } }
-    requestAnimationFrame(루프); }
-  전환("S0"); requestAnimationFrame(루프);
-  if ("serviceWorker" in navigator && !(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
-})();
-</script>
+<canvas id="c" width="360" height="780"></canvas>
+<div id="nameBox"><p id="nameQ"></p><input id="nameIn" maxlength="10" autocomplete="off"><br><button id="nameOk"></button></div>
+<button id="trialBtn" class="btn"></button><button id="fieldBtn" class="btn"></button>
+<script>/* port3: 새 앱 첫 켬 「이사 오셨나요?」 — 저장이 생기기 전에 비었는지 봄 (옛 이사.js 빈저장) */ try { window.__P3_FRESH = !localStorage.getItem("양몰이_새판") && !localStorage.getItem("양몰이_v5") && !localStorage.getItem("양몰이"); } catch (e) { window.__P3_FRESH = false; }</script>
+<script src="save.js?v=0101a"></script>
+<script src="game.js?v=0101a"></script>
+<script src="dogs.js?v=0101a"></script>
+<script src="house.js?v=0101a"></script>
+<script src="settings.js?v=0101a"></script>
+<script src="ads.js?v=0101a"></script>
+<script src="meta.js?v=0101a"></script>
+<script src="yard2.js?v=0101a"></script>
+<script src="field2.js?v=0101a"></script>
+<script src="extras.js?v=0101a"></script>
+<script src="port3.js?v=0101a"></script>
+<script src="hd.js?v=0101a"></script>
+<script src="lamb.js?v=0101a"></script>
+<script src="ghost.js?v=0101a"></script>
+<script src="pasture.js?v=0101a"></script>
+<script src="tama.js?v=0101a"></script>
+<script src="garden.js?v=0101a"></script>
 </body>
 </html>

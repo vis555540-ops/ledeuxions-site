@@ -1,0 +1,19 @@
+{
+ "name": "양몰이 · Sheepdog",
+ "short_name": "양몰이",
+ "description": "Herd sheep with your dog at Moonlight Farm. Raise dogs in the yard, herd the flock, enter trials.",
+ "id": "./?pwa=saepan",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1c2540",
+ "theme_color": "#1c2540",
+ "lang": "ko",
+ "icons": [
+  { "src": "icons/아이콘_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icons/아이콘_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icons/아이콘_192_maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+  { "src": "icons/아이콘_512_maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
