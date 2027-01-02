@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PCT CAD Tools - 12 small commands | LeDeuxions</title>
+<meta name="description" content="Twelve small CAD commands that cut repetitive drawing work: split sheets, build a drawing list, number text, rename layers. 30-day free trial, USD 15 (one PC, lifetime).">
+<link rel="alternate" hreflang="ko" href="/tools/pct/">
+<style>
+  :root{--ink:#1c1a17;--muted:#6b665e;--line:#e6e1d8;--bg:#faf8f4;--accent:#b4632a}
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#e9e4db;--muted:#948d83;--line:#2b2823;--bg:#14130f;--accent:#d9863f}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:17px/1.85 -apple-system,'Apple SD Gothic Neo',BlinkMacSystemFont,'Segoe UI',sans-serif}
+  .wrap{max-width:680px;margin:0 auto;padding:56px 22px 90px}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--muted);margin-bottom:14px}
+  h1{font-size:26px;line-height:1.45;margin:0 0 8px;font-weight:650;letter-spacing:-.01em}
+  h2{font-size:19px;line-height:1.5;margin:44px 0 12px;font-weight:650}
+  .meta{color:var(--muted);font-size:14px;margin:0 0 34px}
+  p{margin:0 0 20px;overflow-wrap:break-word}
+  ul,ol{margin:0 0 20px;padding-left:22px}
+  li{margin:0 0 6px}
+  code{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+  .cmds{list-style:none;padding:0;margin:0 0 20px;border-top:1px solid var(--line)}
+  .cmds li{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+  .cmds code{display:inline-block;min-width:96px;font-weight:600}
+  .price{border:1px solid var(--line);padding:18px 20px;margin:0 0 20px}
+  .price p{margin:0 0 6px}
+  .price .big{font-size:22px;font-weight:650}
+  .btn{display:inline-block;margin-top:12px;padding:10px 18px;border:1px solid var(--accent);background:var(--accent);color:#fff;text-decoration:none;font-size:15px;font-weight:600}
+  .btn2{display:inline-block;margin:12px 0 0 10px;font-size:14px}
+  figure{margin:0 0 24px} figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+  figcaption{color:var(--muted);font-size:14px;margin-top:6px}
+  .note{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:0 0 20px}
+  .small{color:var(--muted);font-size:14px}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer a{color:var(--muted)} a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="kicker">LeDeuxions · Tools</div>
+<h1>PCT CAD Tools</h1>
+<p class="meta">12 commands · 30-day free trial · <a href="/tools/pct/">한국어</a></p>
+
+<article>
+<p>Drawing cleanup, numbering, splitting and drawing lists, one command each.<br>
+A set of small commands that remove repetitive hand work from architectural drawing production.</p>
+
+<p class="small">Tools chosen by Taewan Kwon (LeDeuxions), who works in architectural design, and built with AI (Claude) · ledeuxions.com</p>
+
+<div class="price">
+  <p class="big">USD 15 (one PC, lifetime)</p>
+  <p>USD 45 for five PCs · Free updates</p>
+  <p>30-day free trial · No sign-up needed for the trial.</p>
+  <p class="small">AutoCAD 2021 or newer (Windows)</p>
+  <a class="btn" href="/tools/pct/dl/PCT_Tools_Trial30_EN.zip" download>Download the trial (English, zip 78 KB)</a>
+  <a class="btn2" href="/tools/pct/dl/PCT_Trial30_KO.zip" download>한국어 체험판</a>
+</div>
+
+<h2>What it is for</h2>
+<ul>
+  <li>One drawing holds several sheets: split it into one DWG file per sheet frame</li>
+  <li>Read the sheet frames and build a drawing list table</li>
+  <li>Text numbers that count up with every click, and renumbering of existing numbers</li>
+  <li>Add a prefix/suffix to text, change height and width in bulk, merge several texts into one</li>
+  <li>Rename layers in bulk, purge everything unused, save a backup copy, mark changes with a revision cloud</li>
+</ul>
+
+<figure>
+  <img src="/tools/pct/img/cm_frames.jpg" width="1100" height="585" alt="Test drawing with three sheet frames; a revision cloud with the text REV 3 in the left frame and a drawing list table at the top right" loading="lazy">
+  <figcaption>PCT_CM revision cloud and PCT_MDL drawing list (AutoCAD 2027 test drawing)</figcaption>
+</figure>
+
+<h2>The 12 commands</h2>
+<ul class="cmds">
+  <li><code>PCT_TAP</code> Adds a prefix and/or suffix to the selected text.</li>
+  <li><code>PCT_TSZ</code> Changes text height and/or width factor in bulk.</li>
+  <li><code>PCT_TMG</code> Merges several texts into one MTEXT, top to bottom, left to right.</li>
+  <li><code>PCT_BAK</code> Saves a backup copy of the drawing into a <code>Backup</code> folder, named with date and time.</li>
+  <li><code>PCT_PUA</code> Repeats PURGE All until nothing more is removed.</li>
+  <li><code>PCT_LRN</code> Renames layers (replace a prefix, or find and replace). Shows a preview list first.</li>
+  <li><code>PCT_SVS</code> Saves each sheet frame of one drawing as its own new DWG file. The original is untouched.</li>
+  <li><code>PCT_NUM</code> Places numbered text (e.g. P-007, P-008...) with every click.</li>
+  <li><code>PCT_NUMC</code> Copies text while its number counts up. Originals are kept.</li>
+  <li><code>PCT_NUME</code> Renumbers the numbers in the selected text in order.</li>
+  <li><code>PCT_CM</code> Draws a revision cloud around an area, on layer REV.</li>
+  <li><code>PCT_MDL</code> Reads the title block text in each frame and draws a drawing list table.</li>
+</ul>
+<p>Commands that change the drawing can be undone with one <code>U</code>. (Files made by PCT_SVS and PCT_BAK are not removed by <code>U</code>.)</p>
+
+<figure>
+  <img src="/tools/pct/img/mdl_table.jpg" width="1080" height="585" alt="Drawing list table made by PCT_MDL with rows PLAN 1 to 3 and A-101 to A-103 (Korean table headers)" loading="lazy">
+  <figcaption>A drawing list table drawn by PCT_MDL from title block text (headers from the Korean test)</figcaption>
+</figure>
+
+<h2>What it runs on</h2>
+<ul>
+  <li>AutoCAD 2021 or newer (Windows). The .fas file uses the AutoCAD 2021+ format, so older versions cannot load it.</li>
+  <li>BricsCAD cannot load .fas files. ZWCAD and other CAD programs have not been tested. If that is your case, email us.</li>
+</ul>
+
+<h2>How to use it (1 minute)</h2>
+<ol>
+  <li>Unzip the download, start AutoCAD and open a drawing.</li>
+  <li>Type <code>APPLOAD</code>, pick <code>PCT_Tools_EN_trial30d_v6.fas</code> and click Load.</li>
+  <li>Type a command name. Select text first, or let the command ask you.</li>
+</ol>
+<div class="note">
+<p>You may see a "Security - Unsigned Executable File" window. These tools are not digitally signed, so this is normal.<br>
+"Load Once" loads it this one time; "Always Load" remembers that you trust this file and does not ask again. Only choose it for a file you downloaded from this page.</p>
+</div>
+<p class="small">Load the file once each time you open a drawing, or add it to the Startup Suite in the APPLOAD window.</p>
+
+<h2>30-day free trial</h2>
+<p>All 12 commands work for 30 days from the first day you use one. In the last 5 days each command shows a reminder; after 30 days the commands stop and show a notice. Your drawing is not changed.</p>
+
+<h2>How licensing works</h2>
+<p>The full version is a separate file that adds two registration commands, <code>PCT_ID</code> and <code>PCT_KEY</code>. For now, buying is by email: <a href="mailto:meajeum@gmail.com?subject=PCT%20Tools%20license">meajeum@gmail.com</a></p>
+<ol>
+  <li>Type <code>PCT_ID</code> in your CAD program. It shows this PC's code (e.g. <code>XXXX-XXXX-XXXX</code>).</li>
+  <li>Send us that PC code when you buy.</li>
+  <li>We send you a 20-character license number that works on this one PC only.</li>
+  <li>Type <code>PCT_KEY</code> and enter the number. Hyphens, spaces and upper/lower case do not matter.</li>
+</ol>
+<p>If it is correct, it is saved on this PC and all 12 commands work with no date limit.<br>
+If you reinstall Windows or change your PC, the PC code changes. Please contact us again then.</p>
+
+<h2>What has been tested (honestly)</h2>
+<p>The target is AutoCAD on Windows.</p>
+<ul>
+  <li>Tested in AutoCAD 2027 on Windows with the trial .fas: all 12 commands and the trial notice, on test drawings (2027-01-02, v6).</li>
+  <li>The commands themselves (.lsp) were also tested in BricsCAD V26 for Linux.</li>
+  <li>AutoCAD 2021 to 2026 have not been tested directly. They can load this .fas format.</li>
+  <li>If you see something odd, tell us and we will fix it.</li>
+  <li>The splitter finds only polyline or block frames. A frame drawn with four separate lines is not found.</li>
+  <li>Paper space (layouts) has not been tested. Please use model space.</li>
+  <li>The English messages have not been reviewed by a native English speaker.</li>
+</ul>
+<p class="small">On a real drawing, save a backup with PCT_BAK first.</p>
+
+<h2>Feedback</h2>
+<p>After about two weeks, two lines from you would help a lot.</p>
+<ol>
+  <li>What was the most tedious part before?</li>
+  <li>What is better now?</li>
+</ol>
+<p>One before/after screenshot is welcome too. (Please hide any sensitive part of the drawing.)</p>
+
+<h2>Found something odd?</h2>
+<p>Tell us which drawing, which command, what you did and what happened, and we will fix it.<br>
+If your report really helps, we may send a small thank-you.</p>
+<p>Buy or ask: <a href="mailto:meajeum@gmail.com">meajeum@gmail.com</a></p>
+</article>
+
+<footer>
+  <p>Tools chosen by Taewan Kwon (LeDeuxions), who works in architectural design, and built with AI (Claude) · <a href="https://ledeuxions.com/">ledeuxions.com</a></p>
+  <p><a href="/tools/pct/">한국어</a> · <a href="/">LeDeuxions</a></p>
+</footer>
+
+</div>
+</body>
+</html>
