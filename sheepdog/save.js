@@ -48,7 +48,7 @@ function newFlock() { const W = [82, 60, 45, 76, 35, 58], C = [55, 80, 45, 70, 9
 function defSave() { return { v: 3, name: '', bestRound: 0, stars: {}, trialBest: null, onboarded: false, coins: 0, wool: 0, bones: 0,
   dogs: [newDog('보더콜리', 0)], dogId: '보더콜리_0', flock: newFlock(), owned: {}, lastDate: '', day: null, trialOpen: false, trialDay: null, migrated: '',
   doghouse: undefined, houses: [], furniture: [], playLimit: { 분: 0, 날: '', 초: 0, 더: 0, 끝낸날: '' }, codes: {},
-  settings: { 효과음: true, 배경음: true, 진동: true, 조작: '' }, lang: '', doneDays: 0, v5: {}, oldSeen: null, unknownDogs: [] }; }
+  settings: { 효과음: true, 배경음: true, 진동: true, 조작: '' }, lang: '', doneDays: 0, v5: {}, oldSeen: null, unknownDogs: [], disc: { best: 0, n: 0 }, tunnel: { best: 0, n: 0, finds: 0, bones: 0, coins: 0, chests: 0, balls: 0 } }; } // tunnel: 🕳 땅굴 파기 최고(한 판에 찾은 수)·판 수·모두 찾은 수 (1/1, 옛 저장엔 없음 → 켤 때 채움) // disc: 🥏 원반 받기 최고 점수·판 수 (1/1, 옛 저장엔 없음 → 켤 때 채움)
 
 // ---------- 옛 개 ↔ 새 개 ----------
 // 옛 개{아이디,이름,견종,털색,특별,레벨,경험,기분,성격,놀이,마당,배,먹은시각,함께{밥,놀이,날,마지막날},마음,태어난날,젖음,아픔,숨은봄,자란기록,…}

@@ -450,7 +450,10 @@ function drawYardExtras() {
     if (Y.toy === 'disc' && daytime()) drawDisc(BALL_HAND.x, BALL_HAND.y - 30 - up, Math.sin(G.time * 3) * 0.1); else { // dig: 🥏 손에 든 원반
     ctx.fillStyle = '#5a2a1a'; ctx.beginPath(); ctx.arc(BALL_HAND.x, BALL_HAND.y - 30 - up, 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e04848'; ctx.beginPath(); ctx.arc(BALL_HAND.x, BALL_HAND.y - 31 - up, 7, 0, Math.PI * 2); ctx.fill(); }
     txt(LG('꾹 눌렀다 떼면 던져요', 'Press and release to throw'), VW / 2, 300, 14, '#ffe9a0', 'center');
-    if (daytime()) txt(Y.toy === 'disc' ? LG('🥏 원반 · 단추 한 번 더 → ⚾ 공', '🥏 Frisbee · tap button again → ⚾ ball') : LG('⚾ 공 · 단추 한 번 더 → 🥏 원반', '⚾ Ball · tap button again → 🥏 frisbee'), VW / 2, 318, 12, '#fff8e8', 'center'); }
+    if (daytime()) txt(Y.toy === 'disc' ? LG('🥏 원반 · 단추 한 번 더 → ⚾ 공', '🥏 Frisbee · tap button again → ⚾ ball') : LG('⚾ 공 · 단추 한 번 더 → 🥏 원반', '⚾ Ball · tap button again → 🥏 frisbee'), VW / 2, 318, 12, '#fff8e8', 'center');
+    if (daytime() && Y.toy === 'disc' && typeof openDisc === 'function') uiBtn(VW / 2 - 70, 342, 140, 34, '🥏', LG('원반 놀이', 'Disc game'), () => openDisc(), { small: true, name: 'yard-discgame', col: '#bfe3f7' }); } // disc.js: 크게 하는 한 판
+  if (typeof openTunnel === 'function' && daytime() && !Y.menu && !(Y.throwT > 0) && !Y.charge) { const h = Y.holes.find(q => q.st === 'open'); // tunnel.js: 강아지가 판 🕳 구멍 밑에 「땅굴 파기」 (구멍 톡 메우기는 그대로)
+    if (h) uiBtn(Math.round(Math.max(4, Math.min(VW - 124, h.x - 60))), Math.round(h.y + 22), 120, 30, '🕳', LG('땅굴 파기', 'Dig tunnel'), () => openTunnel(), { small: true, name: 'yard-tunnel', col: '#e8c89a' }); }
   if (Y.charge) { const k = Y.charge, pw = Math.min(1, k.t / 1.2), [tx, ty] = throwTarget();
     rrFill(Math.round(k.x) - 30, Math.round(k.y) + 24, 60, 12, 6, '#3a2a1a'); if (pw > 0.02) rrFill(Math.round(k.x) - 28, Math.round(k.y) + 26, Math.max(8, Math.round(56 * pw)), 8, 4, pw >= 1 ? '#ff8a60' : '#ffe9a0');
     ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.stroke(); }
@@ -474,11 +477,13 @@ function drawYardExtras() {
     if (ready[k] && k !== 'ball') { softDot(x + 38, 566, 5, '#fff8e8'); softDot(x + 38, 566, 3.6, '#e05a4a'); }
     if (k === 'ball' && daytime()) { softDot(x + 38, 569, 7.5, 'rgba(110,70,30,0.35)'); softDot(x + 38, 569, 6.5, '#fff8e8'); ltxt(Y.toy === 'disc' ? '⚾' : '🥏', x + 38, 563, 9, '#000', 'center'); } }); // dig: 작은 바꿈 표 (다음 장난감) // softfx: 둥근 알림 점 (있음/없음 = 점이 있는지)
   // 꾹 놀이 말풍선
-  if (Y.menu) { const o = Y.menu.o, x = Math.round(Math.max(80, Math.min(VW - 80, ox(o)))), top = Math.max(110, Math.round(oy(o)) - 200);
-    box(x - 76, top, 152, 140, '#fdf6e4');
+  if (Y.menu) { const o = Y.menu.o, x = Math.round(Math.max(80, Math.min(VW - 80, ox(o)))), top = Math.max(110, Math.round(oy(o)) - (typeof openTunnel === 'function' ? 288 : 244)); // tunnel: 5칸이면 44 더 위로
+    box(x - 76, top, 152, typeof openTunnel === 'function' ? 228 : 184, '#fdf6e4');
     uiBtn(x - 70, top + 6, 140, 40, '💪', LG('터그', 'Tug'), () => { Y.menu = null; startTug(o.ref); }, { small: true, name: 'menu-tug' });
     uiBtn(x - 70, top + 50, 140, 40, '🔍', LG('쓰담 크게', 'Close-up'), () => { Y.menu = null; startCare('pet', null, o.ref); }, { small: true, name: 'menu-face' });
-    uiBtn(x - 70, top + 94, 140, 40, '🏠', LG('집에 들어가', 'Go inside'), () => sendHome(o), { small: true, name: 'menu-house', off: !houseBought() || G.sleepy, offFn: () => sendHome(o) }); }
+    uiBtn(x - 70, top + 94, 140, 40, '🏠', LG('집에 들어가', 'Go inside'), () => sendHome(o), { small: true, name: 'menu-house', off: !houseBought() || G.sleepy, offFn: () => sendHome(o) });
+    if (typeof openDisc === 'function') uiBtn(x - 70, top + 138, 140, 40, '🥏', LG('원반 놀이', 'Disc game'), () => openDisc(), { small: true, name: 'menu-disc', off: !o.lead, offFn: () => say(LG('원반 놀이는 대표 강아지랑 해요', 'The disc game is with your main dog')) }); // disc.js: 🥏 원반 받기 한 판
+    if (typeof openTunnel === 'function') uiBtn(x - 70, top + 182, 140, 40, '🕳', LG('땅굴 파기', 'Dig tunnel'), () => openTunnel(), { small: true, name: 'menu-tunnel', off: !o.lead, offFn: () => say(LG('땅굴 파기는 대표 강아지랑 해요', 'Tunnel digging is with your main dog')) }); } // tunnel.js: 🕳 직접 뼈다귀·동전 찾기
 }
 if (navigator.webdriver) window.__game.forceDig = o => digTry(o); // 시험 기계에서만: 바로 파게 (낮·빈 땅·안 바쁜 개 규칙은 그대로)
 Object.assign(window.__game, { holes: () => YP().holes, digState: () => YP().dig, daytime, throwDisc, toyToggle, yardDogs, callDogs, throwBall, yardIcon, petTick, sendHome, rainUpdate, onFed, playOf, YP, yardEnter, wander, houseBought, raining });
