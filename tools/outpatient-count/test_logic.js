@@ -1,0 +1,53 @@
+// node test_logic.js  — index.html 안의 logic 스크립트를 그대로 꺼내 시험한다
+const fs = require("fs"), path = require("path"), assert = require("assert");
+const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
+const m = {exports:{}}; new Function("module", src)(m);
+const L = m.exports;
+let pass = 0, fail = 0; const names = [];
+function t(name, fn){ try { fn(); pass++; names.push("통과 - " + name); } catch (e) { fail++; names.push("실패 - " + name + " : " + e.message); } }
+const mem = () => { const o = {}; return {getItem:k=>(k in o?o[k]:null), setItem:(k,v)=>{o[k]=String(v)}, removeItem:k=>{delete o[k]}, _o:o}; };
+
+t("기준: 2026=365, 2027=300, 2030=300", () => { assert.strictEqual(L.limitFor(2026),365); assert.strictEqual(L.limitFor(2027),300); assert.strictEqual(L.limitFor(2030),300); });
+t("경계 299회: 1회 남음", () => { const s=L.status(299,2027); assert.strictEqual(s.remaining,1); assert.strictEqual(s.over,false); });
+t("경계 300회: 0회 남음, 초과 아님", () => { const s=L.status(300,2027); assert.strictEqual(s.remaining,0); assert.strictEqual(s.over,false); assert.strictEqual(s.atLimit,true); });
+t("경계 301회: 1회 초과", () => { const s=L.status(301,2027); assert.strictEqual(s.over,true); assert.strictEqual(s.overBy,1); assert.strictEqual(s.remaining,0); });
+t("2026 경계 365회: 초과 아님", () => { const s=L.status(365,2026); assert.strictEqual(s.over,false); assert.strictEqual(s.remaining,0); });
+t("2026 경계 366회: 1회 초과", () => { const s=L.status(366,2026); assert.strictEqual(s.over,true); assert.strictEqual(s.overBy,1); });
+t("같은 320회가 연도에 따라 다름 (2026 남음 45, 2027 초과 20)", () => { assert.strictEqual(L.status(320,2026).remaining,45); assert.strictEqual(L.status(320,2027).overBy,20); });
+t("0회: 남은 300, 막대 0%", () => { const s=L.status(0,2027); assert.strictEqual(s.remaining,300); assert.strictEqual(s.pct,0); });
+t("막대는 100%를 넘지 않음", () => { assert.strictEqual(L.status(900,2027).pct,100); });
+t("입력 음수 거절", () => { assert.strictEqual(L.parseCount("-1").ok,false); });
+t("입력 소수 거절", () => { assert.strictEqual(L.parseCount("3.5").ok,false); });
+t("입력 글자 거절", () => { assert.strictEqual(L.parseCount("abc").ok,false); assert.strictEqual(L.parseCount("12a").ok,false); });
+t("입력 빈칸은 0으로(빈칸 표시)", () => { const r=L.parseCount("  "); assert.ok(r.ok&&r.empty&&r.v===0); });
+t("입력 null/undefined 안전", () => { assert.ok(L.parseCount(null).ok); assert.ok(L.parseCount(undefined).ok); });
+t("입력 '120회', '1,0' 정리", () => { assert.strictEqual(L.parseCount("120회").v,120); assert.strictEqual(L.parseCount("1,0").v,10); });
+t("입력 너무 큰 수 거절", () => { assert.strictEqual(L.parseCount("10000").ok,false); assert.strictEqual(L.parseCount("99999999999").ok,false); assert.strictEqual(L.parseCount("9999").v,9999); });
+t("입력 전각/지수 표기 거절", () => { assert.strictEqual(L.parseCount("1e3").ok,false); assert.strictEqual(L.parseCount("１２").ok,false); });
+t("+1 / -1 단추: 0에서 내려가지 않음", () => { assert.strictEqual(L.step(0,-1),0); assert.strictEqual(L.step(5,1),6); assert.strictEqual(L.step(5,-1),4); });
+t("+1 최대값에서 멈춤", () => { assert.strictEqual(L.step(9999,1),9999); });
+t("clampCount: NaN·음수·소수", () => { assert.strictEqual(L.clampCount(NaN),0); assert.strictEqual(L.clampCount(-4),0); assert.strictEqual(L.clampCount(4.9),4); assert.strictEqual(L.clampCount("x"),0); });
+t("기본 연도: 2026-12-31 → 2026", () => { assert.strictEqual(L.defaultYear(new Date(2026,11,31,23,59)),2026); });
+t("기본 연도: 2027-01-01 00:00 → 2027 (연도 경계)", () => { assert.strictEqual(L.defaultYear(new Date(2027,0,1,0,0)),2027); });
+t("기본 연도: 2025 → 2026으로 올림, 2028 → 2028", () => { assert.strictEqual(L.defaultYear(new Date(2025,5,1)),2026); assert.strictEqual(L.defaultYear(new Date(2028,0,1)),2028); });
+t("기본 연도: 잘못된 날짜 → 2026", () => { assert.strictEqual(L.defaultYear(new Date("x")),2026); assert.strictEqual(L.defaultYear(null),2026); });
+t("연도 목록: 2026·2027, 2029년이면 2029까지", () => { assert.deepStrictEqual(L.yearOptions(new Date(2026,5,1)),[2026,2027]); assert.deepStrictEqual(L.yearOptions(new Date(2029,0,1)),[2026,2027,2028,2029]); });
+t("예외: 체크 없음 → 해당 없음", () => { assert.strictEqual(L.exemptResult([],2027).exempt,false); });
+t("예외: 18세 미만만 체크 → 해당", () => { assert.strictEqual(L.exemptResult(["child"],2027).exempt,true); });
+t("예외: 여러 개 조합", () => { const r=L.exemptResult(["child","preg","birth","notice"],2027); assert.strictEqual(r.hit.length,4); });
+t("예외: 두 해 모두 목록에 없는 id(severe)는 무시", () => { assert.strictEqual(L.exemptResult(["severe"],2027).exempt,false); assert.strictEqual(L.exemptResult(["severe"],2026).exempt,false); });
+t("예외: 배열 아님/엉뚱한 값 안전", () => { assert.strictEqual(L.exemptResult(null,2027).exempt,false); assert.strictEqual(L.exemptResult("child",2027).exempt,false); assert.strictEqual(L.exemptResult(["zzz"],2027).exempt,false); });
+t("예외 목록: 2027=4개(시행령 가·나·다·라), 2026=3개(가·나·다)", () => { assert.strictEqual(L.exemptList(2027).length,4); assert.strictEqual(L.exemptList(2026).length,3); });
+t("저장: 저장 후 불러오기 같은 값", () => { const st=mem(), g=()=>st; assert.ok(L.storageSave(g,{year:2027,counts:{"2027":42,"2026":10}})); const r=L.storageLoad(g); assert.ok(r.ok); assert.strictEqual(r.data.counts["2027"],42); assert.strictEqual(r.data.counts["2026"],10); assert.strictEqual(r.data.year,2027); });
+t("저장: 숫자만 저장(다른 글자 안 들어감)", () => { const st=mem(), g=()=>st; L.storageSave(g,{year:2027,counts:{"2027":5},name:"홍길동",hospital:"가나병원"}); const raw=st._o[L.RULE.storageKey]; assert.ok(!/홍길동|가나병원/.test(raw)); assert.deepStrictEqual(JSON.parse(raw),{year:2027,counts:{"2027":5}}); });
+t("저장: localStorage 없음(null) → 화면 안 깨짐, ok=false", () => { const r=L.storageLoad(()=>null); assert.strictEqual(r.ok,false); assert.deepStrictEqual(r.data.counts,{}); assert.strictEqual(L.storageSave(()=>null,{}),false); assert.strictEqual(L.storageClear(()=>null),false); });
+t("저장: 접근 시 예외(SecurityError) → 잡힘", () => { const bad=()=>{throw new Error("SecurityError")}; assert.strictEqual(L.storageLoad(bad).ok,false); assert.strictEqual(L.storageSave(bad,{}),false); assert.strictEqual(L.storageClear(bad),false); });
+t("저장: setItem이 용량 초과로 예외 → false", () => { const st={getItem:()=>null,setItem:()=>{throw new Error("QuotaExceeded")},removeItem:()=>{}}; assert.strictEqual(L.storageSave(()=>st,{counts:{"2027":1}}),false); });
+t("저장: 깨진 JSON → 빈 값으로 시작", () => { const st=mem(); st.setItem(L.RULE.storageKey,"{깨짐"); const r=L.storageLoad(()=>st); assert.strictEqual(r.ok,true); assert.deepStrictEqual(r.data.counts,{}); });
+t("저장: 엉뚱한 값(문자열·음수·2020년) 걸러냄", () => { const d=L.normalize({year:"x",counts:{"2027":"7","2020":5,"2026":-3,"abc":4,"2028":12}}); assert.deepStrictEqual(d.counts,{"2028":12}); assert.strictEqual(d.year,null); });
+t("저장: 지우기 후 불러오면 비어 있음", () => { const st=mem(), g=()=>st; L.storageSave(g,{year:2027,counts:{"2027":9}}); assert.ok(L.storageClear(g)); assert.deepStrictEqual(L.storageLoad(g).data.counts,{}); });
+t("연도별 횟수가 서로 섞이지 않음", () => { const d=L.normalize({counts:{"2026":100,"2027":200}}); assert.strictEqual(L.status(d.counts["2026"],2026).remaining,265); assert.strictEqual(L.status(d.counts["2027"],2027).remaining,100); });
+
+console.log(names.join("\n")); console.log("\n통과 " + pass + " / 실패 " + fail + " / 전체 " + (pass+fail));
+process.exit(fail ? 1 : 0);

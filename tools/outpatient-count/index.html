@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>외래 진료 연 300회 카운터 | LeDeuxions</title>
+<meta name="description" content="건강보험 외래 진료를 올해 몇 번 받았는지 세어 두고, 연 300회까지 남은 횟수와 예외 대상인지 확인하는 무료 도구. 횟수는 이 기기 브라우저에만 저장돼요.">
+<style>
+:root{
+  --bg:#FBF7F1; --card:#FFFFFF; --sunken:#F1EADF; --text:#231F1B; --muted:#5B524A;
+  --line:#CFC3B3; --accent:#8A3B1E; --accent-bg:#F6E5DC; --ok:#1F5A2B; --warn:#7A4B00; --warn-bg:#FBEFD0; --bad:#8C1F12; --bad-bg:#FADAD3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1714; --card:#26211D; --sunken:#322B25; --text:#F3ECE3; --muted:#C2B7A9;
+    --line:#5A4E43; --accent:#F0B597; --accent-bg:#3A2A22; --ok:#9BD7A6; --warn:#F2CB7A; --warn-bg:#3B3119; --bad:#FFB4A6; --bad-bg:#45231D;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 48px}
+.top{background:var(--sunken);border-bottom:1px solid var(--line);padding:12px 16px;font-weight:600;font-size:1rem}
+.top .inner{max-width:720px;margin:0 auto}
+h1{font-size:1.6rem;line-height:1.35;margin:22px 0 6px}
+.lead{margin:0 0 16px;color:var(--muted)}
+h2{font-size:1.25rem;margin:0 0 12px;line-height:1.4}
+h3{font-size:1.1rem;margin:14px 0 6px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:16px 0}
+label,.lab{display:block;font-weight:700;margin:14px 0 6px}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:1rem;margin-top:2px}
+select,input[type=text]{width:100%;min-height:54px;font:inherit;font-size:1.15rem;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.counter{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:stretch;margin:8px 0}
+.counter button{min-height:64px;font:inherit;font-size:2rem;font-weight:800;border:2px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:12px;cursor:pointer}
+.counter input{text-align:center;font-size:1.8rem;font-weight:800;min-height:64px}
+.bar{height:26px;border:2px solid var(--line);border-radius:13px;background:var(--sunken);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.bar.full i{background:repeating-linear-gradient(45deg,var(--accent) 0 8px,var(--accent-bg) 8px 16px)}
+.barlab{font-weight:700}
+.result{margin-top:14px;border:2px solid var(--accent);border-radius:12px;padding:14px;background:var(--accent-bg)}
+.big{font-size:1.5rem;font-weight:800;line-height:1.3}
+.err{color:var(--bad);background:var(--bad-bg);border-radius:8px;padding:8px 10px;margin-top:6px;font-weight:600}
+.err::before{content:"확인해 주세요: "}
+.note{background:var(--sunken);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:1rem}
+.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:1rem}
+.warn b::before{content:"\26A0  "}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:56px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:28px;height:28px;flex:none;margin-top:2px;accent-color:var(--accent)}
+.chk span small{display:block;color:var(--muted);font-size:1rem}
+.exres{margin-top:12px;border:2px solid var(--accent);border-radius:12px;padding:12px;background:var(--accent-bg);font-weight:700}
+button.sec{min-height:52px;padding:10px 14px;font:inherit;font-size:1rem;font-weight:700;border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;cursor:pointer;width:100%;margin-top:8px}
+small{font-size:1rem}
+ul{padding-left:1.2em;margin:6px 0}
+.src{font-size:1rem}
+.src code{display:block;margin:2px 0 10px;word-break:break-all;font-size:1rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="top"><div class="inner">참고용이에요. 정확한 적용은 국민건강보험공단(1577-1000)에 확인하세요.<br>기준일: 2027년 1월 1일 시행 법령 (2026년 12월 31일 공포분 포함), 읽은 날 2027-01-02</div></div>
+<main class="wrap">
+<h1>외래 진료 연 300회 카운터</h1>
+<p class="lead">외래진료를 받은 횟수를 직접 눌러 세어 두고, 연 300회까지 남은 횟수를 봐요. 이름·병원 같은 개인정보는 받지 않아요.</p>
+
+<section class="card" aria-labelledby="h-count">
+  <h2 id="h-count">내 횟수</h2>
+  <label for="year">어느 해의 횟수인가요?
+    <span class="hint">횟수는 해마다 1월 1일부터 12월 31일까지 새로 세요.</span></label>
+  <select id="year"></select>
+  <div class="lab" id="lab-n">외래진료를 받은 횟수(직접 센 숫자)</div>
+  <div class="counter" role="group" aria-labelledby="lab-n">
+    <button type="button" id="minus" aria-label="횟수 1 줄이기">&minus;</button>
+    <input type="text" id="n" inputmode="numeric" autocomplete="off" aria-label="외래진료를 받은 횟수 직접 입력" value="0">
+    <button type="button" id="plus" aria-label="횟수 1 늘리기">+</button>
+  </div>
+  <div id="n-err"></div>
+  <div id="bar" class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"><i></i></div>
+  <div class="barlab" id="barlab"></div>
+  <div class="result" id="result" aria-live="polite"></div>
+  <div class="note" id="overline"></div>
+  <div class="note" id="capnote">이 90% 부담금은 본인부담상한제의 연간 합계에 들어가지 않아요 (시행령 제19조제3항제4호의2).</div>
+  <div class="note" id="savenote"></div>
+  <button type="button" class="sec" id="clear">저장된 횟수 모두 지우기</button>
+  <div id="clearmsg" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="h-how">
+  <h2 id="h-how">횟수는 어떻게 세나요</h2>
+  <ul>
+    <li>1년은 1월 1일부터 12월 31일까지예요. <small>(정책브리핑 2024.7.1 「과잉의료 막는다…연 365회 초과 외래진료 90% 본인부담」)</small></li>
+    <li>약 처방일수와 입원일수는 세지 않아요. <small>(같은 기사)</small></li>
+    <li>약국, 치과, 한의원을 세는지, 같은 날 여러 곳에 가면 몇 번으로 세는지는 <b>직접 확인이 필요해요.</b> 공단 누리집(www.nhis.or.kr)이나 「The건강보험」 앱의 나의건강관리 &gt; 진료 및 투약정보에서 내 횟수를 볼 수 있다고 안내돼 있어요.</li>
+  </ul>
+</section>
+
+<section class="card" aria-labelledby="h-ex">
+  <h2 id="h-ex">예외 대상인지 확인</h2>
+  <p class="hint" style="margin:0 0 6px" id="exintro"></p>
+  <div id="exlist"></div>
+  <div class="exres" id="exres" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="h-chg">
+  <h2 id="h-chg">확인한 것과 못 한 것 (2027-01-02)</h2>
+  <ul>
+    <li><b>확인함</b>: 2027년 1월 1일부터 연간 외래진료 횟수 기준이 365회에서 300회로 바뀌어요. 시행령 부칙이 2027년 1월 1일 시행이에요. 2026년분은 365회 기준 그대로예요.</li>
+    <li><b>확인함</b>: 초과분은 요양급여비용 총액의 100분의 90을 본인이 내요.</li>
+    <li><b>직접 확인이 필요해요</b>: 복지부 고시가 정하는 「장애인·희귀난치성질환 등」의 정확한 범위, 약국·치과·한의원·같은 날 여러 곳 방문의 횟수 세는 법, 세부 범위.</li>
+  </ul>
+</section>
+
+<section class="card src" aria-labelledby="h-src">
+  <h2 id="h-src">기준일·출처</h2>
+  <p>읽은 날 2027-01-02. 아래는 국가기관 자료예요.</p>
+  <p>국민건강보험법 시행령 별표 2 제5호의2 (연 300회 초과 본인부담 100분의 90, 예외 대상), 부칙(대통령령 제36675호, 제37051호)</p>
+  <code>https://www.law.go.kr/법령/국민건강보험법시행령</code>
+  <p>보건복지부 정책브리핑 「내년부터 외래진료 연 300회 넘으면 본인부담률 90% 적용」 (2026.9.9)</p>
+  <code>https://www.korea.kr/news/policyNewsView.do?newsId=148971555</code>
+  <p>정책브리핑 「과잉의료 막는다…연 365회 초과 외래진료 90% 본인부담」 (2024.7.1)</p>
+  <code>https://www.korea.kr/news/policyNewsView.do?newsId=148930935</code>
+  <p>국민건강보험공단 대표전화 1577-1000 (유료, 평일 09시~18시)</p>
+  <code>https://www.nhis.or.kr/nhis/index.do</code>
+  <p>이 페이지는 특정 병원이나 상품을 권하지 않아요.</p>
+</section>
+</main>
+
+<script id="logic">
+/* 계산·저장 로직 (화면과 시험이 같은 코드를 써요) */
+var RULE = {
+  firstYear: 2026,
+  limit2026: 365,   // 2026년분: 시행령 별표2 제5호의2 (부칙 36675호로 2027.1.1 전까지 365회)
+  limit2027: 300,   // 2027.1.1부터: 별표2 제5호의2
+  maxCount: 9999,
+  storageKey: "outpatientCount.v1"
+};
+
+function limitFor(year){ return year >= 2027 ? RULE.limit2027 : RULE.limit2026; }
+
+/* 기본 연도: 오늘 연도, 2026보다 이르면 2026 */
+function defaultYear(date){
+  var y = (date instanceof Date && !isNaN(date)) ? date.getFullYear() : 2026;
+  return y < RULE.firstYear ? RULE.firstYear : y;
+}
+/* 고를 수 있는 연도 목록: 2026 ~ max(2027, 올해) */
+function yearOptions(date){ var last = Math.max(2027, defaultYear(date)), a = []; for (var y = RULE.firstYear; y <= last; y++) a.push(y); return a; }
+
+/* 입력 글자를 횟수(0 이상 정수)로 */
+function parseCount(raw){
+  var s = String(raw == null ? "" : raw).replace(/[\s,회]/g, "");
+  if (s === "") return {ok:true, empty:true, v:0};
+  if (/^-/.test(s)) return {ok:false, msg:"0 이상으로 넣어 주세요. 마이너스(-)는 쓸 수 없어요."};
+  if (!/^\d+$/.test(s)) return {ok:false, msg:"숫자만 넣어 주세요. (글자·소수점·기호는 쓸 수 없어요)"};
+  if (s.length > 6) return {ok:false, msg:"숫자가 너무 커요. 다시 확인해 주세요."};
+  var n = Number(s);
+  if (n > RULE.maxCount) return {ok:false, msg:"숫자가 너무 커요. " + RULE.maxCount + " 이하로 넣어 주세요."};
+  return {ok:true, empty:false, v:n};
+}
+
+function clampCount(n){ n = Math.floor(Number(n)); return (isFinite(n) && n > 0) ? Math.min(n, RULE.maxCount) : 0; }
+function step(count, delta){ return clampCount(clampCount(count) + delta); }
+
+/* 상태: 남은 횟수 */
+function status(count, year){
+  var limit = limitFor(year), c = clampCount(count);
+  var over = c > limit;
+  return {limit:limit, count:c, remaining: over ? 0 : limit - c, over:over, overBy: over ? c - limit : 0,
+          atLimit: c === limit, pct: Math.min(100, Math.round(c * 100 / limit))};
+}
+
+/* 예외 대상: 체크 항목 id 배열 → 결과 */
+var NOTICE_TEXT = "장애인·희귀난치성질환·중증질환 등 중 복지부 고시로 정한 사람이에요";
+var NOTICE_SUB = "복지부 안내: 산정특례 대상 중 중증장애인, 중증·희귀·중증난치질환으로 그 질환 치료를 받는 경우. 장애인이라고 모두 빠지는 건 아니에요. 고시의 정확한 범위는 직접 확인이 필요해요.";
+var EXEMPT_2027 = [
+  {id:"child",  text:"18세 미만이에요", sub:"18세가 되는 해의 12월 31일까지는 18세 미만으로 봐요."},
+  {id:"preg",   text:"임신 중이에요", sub:"임신 중인 날이 속하는 해의 1월 1일부터 12월 31일까지예요."},
+  {id:"birth",  text:"출산·유산·사산을 했어요", sub:"그날부터 6개월이 되는 날이 속하는 해의 12월 31일까지예요."},
+  {id:"notice", text:NOTICE_TEXT, sub:NOTICE_SUB}
+];
+var EXEMPT_2026 = [
+  {id:"child",  text:"「아동복지법」에 따른 아동이에요", sub:"18세 미만이에요 (아동복지법 제3조)."},
+  {id:"preg",   text:"「모자보건법」에 따른 임산부예요", sub:"임신 중이거나 분만 후 6개월 미만이에요 (모자보건법 제2조)."},
+  {id:"notice", text:NOTICE_TEXT, sub:NOTICE_SUB}
+];
+function exemptList(year){ return year >= 2027 ? EXEMPT_2027 : EXEMPT_2026; }
+function exemptResult(checkedIds, year){
+  var valid = exemptList(year).map(function(x){return x.id;});
+  var hit = (Array.isArray(checkedIds) ? checkedIds : []).filter(function(id){ return valid.indexOf(id) >= 0; });
+  return {exempt: hit.length > 0, hit: hit};
+}
+
+/* 저장: storage 는 localStorage 같은 객체(없거나 오류 나면 null 처리). 숫자만 저장해요. */
+function normalize(data){
+  var out = {year:null, counts:{}};
+  if (!data || typeof data !== "object") return out;
+  if (data.counts && typeof data.counts === "object"){
+    Object.keys(data.counts).forEach(function(k){
+      var y = Number(k);
+      if (/^\d{4}$/.test(k) && y >= RULE.firstYear && y <= 2100){
+        var v = data.counts[k];
+        if (typeof v === "number" && isFinite(v) && v >= 0) out.counts[k] = clampCount(v);
+      }
+    });
+  }
+  if (typeof data.year === "number" && data.year >= RULE.firstYear && data.year <= 2100) out.year = Math.floor(data.year);
+  return out;
+}
+function storageLoad(getStorage){
+  try {
+    var st = getStorage();
+    if (!st) return {data:normalize(null), ok:false};
+    var raw = st.getItem(RULE.storageKey);
+    if (raw == null) return {data:normalize(null), ok:true};
+    try { return {data:normalize(JSON.parse(raw)), ok:true}; } catch (e2) { return {data:normalize(null), ok:true}; }   /* 저장 공간은 되는데 내용이 깨진 경우 */
+  } catch (e) { return {data:normalize(null), ok:false}; }
+}
+function storageSave(getStorage, data){
+  try { var st = getStorage(); if (!st) return false; st.setItem(RULE.storageKey, JSON.stringify(normalize(data))); return true; }
+  catch (e) { return false; }
+}
+function storageClear(getStorage){
+  try { var st = getStorage(); if (!st) return false; st.removeItem(RULE.storageKey); return true; }
+  catch (e) { return false; }
+}
+if (typeof module !== "undefined") module.exports = {RULE:RULE, limitFor:limitFor, defaultYear:defaultYear, yearOptions:yearOptions, parseCount:parseCount, clampCount:clampCount, step:step, status:status, exemptList:exemptList, exemptResult:exemptResult, normalize:normalize, storageLoad:storageLoad, storageSave:storageSave, storageClear:storageClear};
+</script>
+
+<script id="ui">
+(function(){
+  if (typeof document === "undefined") return;
+  var $ = function(id){return document.getElementById(id);};
+  function getStorage(){ return window.localStorage; }   /* 접근 오류는 로직 쪽 try/catch 가 받아요 */
+  var loaded = storageLoad(getStorage);
+  var saveOk = loaded.ok;
+  var data = loaded.data;
+  var year = (data.year && yearOptions(new Date()).indexOf(data.year) >= 0) ? data.year : defaultYear(new Date());
+  var checked = [];
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+  yearOptions(new Date()).forEach(function(y){
+    var o = document.createElement("option"); o.value = y; o.textContent = y + "년 (기준 " + limitFor(y) + "회)"; $("year").appendChild(o);
+  });
+  $("year").value = String(year);
+
+  function count(){ return data.counts[String(year)] || 0; }
+  function persist(){ data.year = year; saveOk = storageSave(getStorage, data); drawSave(); }
+  function drawSave(){
+    $("savenote").innerHTML = saveOk
+      ? "횟수와 기준 연도 숫자만 <b>이 기기 브라우저에만</b> 저장돼요. 서버로 보내지 않아요."
+      : "<b>이 브라우저에서는 저장이 안 돼요.</b> 화면을 닫거나 새로고침하면 횟수가 사라져요. 계산은 그대로 쓸 수 있어요.";
+  }
+  function draw(){
+    var s = status(count(), year);
+    $("n").value = String(s.count);
+    $("bar").className = "bar" + (s.over || s.atLimit ? " full" : "");
+    $("bar").setAttribute("aria-valuemax", String(s.limit));
+    $("bar").setAttribute("aria-valuenow", String(Math.min(s.count, s.limit)));
+    $("bar").firstElementChild.style.width = s.pct + "%";
+    $("barlab").textContent = s.count + "회 / " + s.limit + "회";
+    var h;
+    if (s.over) h = '<div class="big">' + s.limit + '회를 ' + s.overBy + '회 넘었어요</div><div>이 숫자는 내가 직접 센 것이라 실제와 다를 수 있어요. 예외 대상인지 아래에서 확인하고, 정확한 내용은 국민건강보험공단(1577-1000)에 확인하세요.</div>';
+    else if (s.atLimit) h = '<div class="big">남은 횟수: 0회</div><div>' + s.limit + '회를 모두 채웠어요. 다음 진료(' + (s.limit + 1) + '번째)부터가 초과분이에요.</div>';
+    else h = '<div class="big">' + s.limit + '회까지 ' + s.remaining + '회 남았어요</div>';
+    $("result").innerHTML = h;
+    $("overline").innerHTML = year >= 2027
+      ? '<b>' + s.limit + '회를 넘으면</b>: 「연간 외래진료 횟수가 300회를 초과하는 사람은 그 초과 외래진료에 대한 요양급여비용 총액의 100분의 90을 부담한다」 (시행령 별표 2 제5호의2). 301번째 진료부터예요.'
+      : '<b>' + s.limit + '회를 넘으면</b>: 366번째 진료부터 초과한 외래진료의 본인부담률이 90%예요 (정책브리핑 2024.7.1 기사, 2026년분은 365회 기준).';
+    drawEx();
+  }
+  function drawEx(){
+    var list = exemptList(year);
+    $("exintro").textContent = year >= 2027 ? "시행령 별표 2 제5호의2 기준이에요. 해당하는 것을 눌러 보세요." : "2026년분: 시행령 별표 2 제5호의2(2026.12.31 이전 판) 기준이에요. 해당하는 것을 눌러 보세요.";
+    var keep = checked.slice(); checked = keep.filter(function(id){return list.some(function(x){return x.id===id;});});
+    $("exlist").innerHTML = list.map(function(x){
+      return '<label class="chk"><input type="checkbox" data-id="'+x.id+'"'+(checked.indexOf(x.id)>=0?' checked':'')+'><span>'+esc(x.text)+'<small>'+esc(x.sub)+'</small></span></label>';
+    }).join("");
+    Array.prototype.forEach.call($("exlist").querySelectorAll("input"), function(el){
+      el.addEventListener("change", function(){
+        var id = el.getAttribute("data-id"), i = checked.indexOf(id);
+        if (el.checked && i < 0) checked.push(id); if (!el.checked && i >= 0) checked.splice(i,1);
+        drawExRes();
+      });
+    });
+    drawExRes();
+  }
+  function drawExRes(){
+    var r = exemptResult(checked, year);
+    $("exres").textContent = r.exempt
+      ? "이 횟수 제한에서 빠질 수 있어요. 실제 적용 여부는 국민건강보험공단(1577-1000)에 확인하세요."
+      : (checked.length === 0 ? "해당하는 항목이 없으면 위 횟수 기준이 그대로 적용돼요. 위 목록에 없는 사정은 공단의 심의로 예외가 인정될 수도 있어요. 공단에 문의하세요." : "");
+  }
+  function setCount(n){ data.counts[String(year)] = clampCount(n); $("n-err").innerHTML = ""; persist(); draw(); }
+
+  $("plus").onclick = function(){ setCount(step(count(), 1)); };
+  $("minus").onclick = function(){ setCount(step(count(), -1)); };
+  $("n").addEventListener("input", function(){
+    var r = parseCount($("n").value);
+    if (!r.ok){ $("n-err").innerHTML = '<div class="err" role="alert">' + esc(r.msg) + '</div>'; return; }   /* 오류 중에는 저장하지 않아요 */
+    if (r.empty){ $("n-err").innerHTML = ""; return; }   /* 빈칸은 저장하지 않아요 */
+    setCount(r.v);
+  });
+  $("n").addEventListener("blur", function(){ var r = parseCount($("n").value); if (!r.ok || r.empty){ $("n-err").innerHTML = ""; draw(); } });
+  $("year").addEventListener("change", function(){ year = Number($("year").value); persist(); draw(); });
+  $("clear").onclick = function(){
+    var ys = Object.keys(data.counts).sort();
+    if (!window.confirm((ys.length ? ys.join("·") + "년 횟수를" : "저장된 횟수를") + " 모두 지울까요?")) return;
+    var ok = storageClear(getStorage);
+    data = normalize(null); year = defaultYear(new Date()); $("year").value = String(year);
+    $("clearmsg").innerHTML = ok ? '<div class="note">저장된 횟수를 지웠어요. 횟수는 0으로 돌아갔어요.</div>' : '<div class="warn"><b>저장 공간을 지우지 못했어요.</b> 이 브라우저에서는 처음부터 저장이 안 될 수 있어요. 화면의 횟수는 0으로 돌렸어요.</div>';
+    saveOk = ok ? true : false; checked = []; drawSave(); draw();
+    if (!ok) saveOk = false, drawSave();
+  };
+  drawSave(); draw();
+})();
+</script>
+</body>
+</html>
